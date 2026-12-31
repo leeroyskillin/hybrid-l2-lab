@@ -1,0 +1,1557 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hybrid L2 Lab — 2nd Line IT, Linux, AZ-900, A+ V15 & PowerShell</title>
+  <meta name="theme-color" content="#020617" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="HybridL2" />
+  <link rel="manifest" href='data:application/manifest+json,{"name":"Hybrid L2 Lab","short_name":"HybridL2","start_url":"./index.html","display":"standalone","background_color":"#020617","theme_color":"#020617","icons":[{"src":"data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Crect width=%27100%27 height=%27100%27 rx=%2722%27 fill=%27%234f46e5%27/%3E%3Ctext x=%2750%27 y=%2766%27 font-size=%2746%27 text-anchor=%27middle%27 fill=%27white%27 font-family=%27Arial%27 font-weight=%27bold%27%3EL2%3C/text%3E%3C/svg%3E","sizes":"192x192","type":"image/svg+xml"}]}' />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brand: { 400: '#818cf8', 500: '#6366f1', 600: '#4f46e5' }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body { background-color: #020617; color: #f1f5f9; font-family: Inter, system-ui, -apple-system, sans-serif; }
+    .glass { background: rgba(15, 23, 42, 0.85); backdrop-filter: blur(12px); border: 1px solid rgba(148, 163, 184, 0.14); }
+    .card-hover { transition: transform .15s ease, border-color .15s ease, box-shadow .15s ease; }
+    .card-hover:hover { transform: translateY(-2px); border-color: rgba(99, 102, 241, 0.5); box-shadow: 0 10px 25px -10px rgba(79, 70, 229, 0.25); }
+    @media print {
+      body * { visibility: hidden; }
+      #printable-report, #printable-report * { visibility: visible; }
+      #printable-report { position: absolute; left: 0; top: 0; width: 100%; background: white !important; color: black !important; padding: 24px; }
+    }
+    .scrollbar-thin::-webkit-scrollbar { width: 6px; height: 6px; }
+    .scrollbar-thin::-webkit-scrollbar-thumb { background: #334155; border-radius: 999px; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- TOP HEADER -->
+  <header class="sticky top-0 z-40 glass border-b border-slate-800/80">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 cursor-pointer" onclick="switchHub('path')">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 to-cyan-500 flex items-center justify-center font-black text-white text-sm shadow-lg shadow-indigo-500/20">L2</div>
+        <div>
+          <h1 class="font-bold text-sm sm:text-base tracking-tight leading-none">Hybrid L2 Lab</h1>
+          <p class="text-[11px] text-slate-400 mt-0.5 hidden sm:block">Linux • AZ-900 • A+ V15 • 2nd Line • PowerShell</p>
+        </div>
+      </div>
+
+      <!-- 4 GROUPED HUBS -->
+      <nav class="flex items-center gap-1 bg-slate-900/90 p-1 rounded-xl border border-slate-800">
+        <button data-hub="path" onclick="switchHub('path')" class="hub-btn px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition">Path</button>
+        <button data-hub="practice" onclick="switchHub('practice')" class="hub-btn px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition">Practice</button>
+        <button data-hub="library" onclick="switchHub('library')" class="hub-btn px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition">Library</button>
+        <button data-hub="reference" onclick="switchHub('reference')" class="hub-btn px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition">Reference</button>
+      </nav>
+
+      <!-- XP, STREAK & TROPHY -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <div class="hidden md:flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-500/10 border border-amber-500/30 text-amber-300 text-xs font-semibold" title="Daily Study Streak">
+          <span>🔥</span><span id="hdr-streak">1d</span>
+        </div>
+        <div class="hidden sm:flex flex-col items-end">
+          <div class="text-[11px] font-bold text-indigo-300"><span id="hdr-level">Lv 1</span> • <span id="hdr-xp">0 XP</span></div>
+          <div class="w-24 h-1.5 bg-slate-800 rounded-full overflow-hidden mt-0.5">
+            <div id="hdr-xp-bar" class="h-full bg-gradient-to-r from-indigo-500 to-cyan-400 transition-all duration-300" style="width: 0%"></div>
+          </div>
+        </div>
+        <button onclick="openRewardsModal()" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-semibold text-amber-300 transition" title="Rewards & Career Milestones">
+          <span>🏆</span><span id="hdr-badges">0/10</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
+
+    <!-- ==================== HUB: PATH ==================== -->
+    <section id="hub-path" class="hub-section space-y-6">
+      <!-- HERO CONTINUE CARD -->
+      <div class="rounded-2xl bg-gradient-to-r from-indigo-950/90 via-slate-900 to-cyan-950/70 border border-indigo-500/30 p-5 sm:p-6 shadow-xl">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+          <div class="space-y-2 max-w-2xl">
+            <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-indigo-500/15 border border-indigo-400/30 text-indigo-300 text-xs font-semibold">
+              <span id="hero-rank">IT Helpdesk Controller / 1st Line Analyst</span>
+            </div>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-white tracking-tight" id="hero-title">Ready for your next 2nd line objective?</h2>
+            <p class="text-sm text-slate-300" id="hero-desc">Pick up right where you left off across Linux, AZ-900, CompTIA A+ V15, Hybrid M365 Troubleshooting, and PowerShell.</p>
+            <div class="flex flex-wrap items-center gap-3 pt-2">
+              <button id="hero-continue-btn" onclick="continueNextLesson()" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-sm shadow-lg shadow-indigo-600/30 transition flex items-center gap-2">
+                <span>▶</span><span>Continue Next Lesson</span>
+              </button>
+              <button onclick="switchHub('practice'); switchPracticeSub('weak')" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-semibold text-sm transition flex items-center gap-2">
+                <span>🎯</span><span>Weak Areas (<span id="hero-weak-count">0</span>)</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- OVERALL PROGRESS STATS -->
+          <div class="grid grid-cols-3 gap-3 shrink-0">
+            <div class="bg-slate-950/60 border border-slate-800 rounded-xl p-3 text-center">
+              <div class="text-xl font-black text-emerald-400" id="stat-modules">0/20</div>
+              <div class="text-[11px] text-slate-400 font-medium">Modules</div>
+            </div>
+            <div class="bg-slate-950/60 border border-slate-800 rounded-xl p-3 text-center">
+              <div class="text-xl font-black text-cyan-400" id="stat-labs">0/5</div>
+              <div class="text-[11px] text-slate-400 font-medium">Labs</div>
+            </div>
+            <div class="bg-slate-950/60 border border-slate-800 rounded-xl p-3 text-center">
+              <div class="text-xl font-black text-amber-400" id="stat-progress">0%</div>
+              <div class="text-[11px] text-slate-400 font-medium">Mastery</div>
+            </div>
+          </div>
+        </div>
+        <div class="mt-4 w-full h-2 bg-slate-800/80 rounded-full overflow-hidden">
+          <div id="hero-mastery-bar" class="h-full bg-gradient-to-r from-indigo-500 via-cyan-400 to-emerald-400 transition-all duration-500" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <!-- RECENT UNLOCKED REWARDS -->
+      <div id="recent-rewards-strip" class="flex flex-wrap items-center gap-2 text-xs"></div>
+
+      <!-- TIER FILTER -->
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <h3 class="text-lg font-bold text-white">Subject Tracks & Roadmap</h3>
+        <div class="flex flex-wrap items-center gap-1.5" id="path-tier-filters">
+          <button onclick="setPathTier('All')" data-tier="All" class="tier-btn px-3 py-1 rounded-lg text-xs font-semibold border transition">All Tiers</button>
+          <button onclick="setPathTier('Beginner')" data-tier="Beginner" class="tier-btn px-3 py-1 rounded-lg text-xs font-semibold border transition">Beginner (+50 XP)</button>
+          <button onclick="setPathTier('Intermediate')" data-tier="Intermediate" class="tier-btn px-3 py-1 rounded-lg text-xs font-semibold border transition">Intermediate (+80 XP)</button>
+          <button onclick="setPathTier('Professional')" data-tier="Professional" class="tier-btn px-3 py-1 rounded-lg text-xs font-semibold border transition">Professional (+120 XP)</button>
+        </div>
+      </div>
+
+      <!-- TRACKS CONTAINER -->
+      <div id="tracks-container" class="space-y-6"></div>
+
+      <!-- COMBINED HYBRID CAPSTONE -->
+      <div class="glass rounded-2xl p-5 sm:p-6 border border-cyan-500/30 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">Capstone Track</span>
+            <h3 class="text-lg sm:text-xl font-bold text-white mt-1">Combined Hybrid Architecture</h3>
+            <p class="text-xs sm:text-sm text-slate-400">See how Linux, AZ-900, CompTIA A+ V15, 2nd Line M365, and PowerShell work together on real tickets.</p>
+          </div>
+          <button id="capstone-complete-btn" onclick="toggleCapstone()" class="px-4 py-2 rounded-xl text-xs font-bold bg-cyan-600 hover:bg-cyan-500 text-white transition shrink-0">
+            Mark Capstone Complete (+100 XP)
+          </button>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 text-center text-xs">
+          <div id="cap-node-aplus" class="cap-node p-3 rounded-xl bg-slate-900 border border-slate-700 font-semibold">💻 CompTIA A+<br><span class="text-[10px] text-slate-400 font-normal">Endpoint / Hardware</span></div>
+          <div id="cap-node-hybrid" class="cap-node p-3 rounded-xl bg-slate-900 border border-slate-700 font-semibold">🔄 2nd Line M365<br><span class="text-[10px] text-slate-400 font-normal">Entra / Intune / Exchange</span></div>
+          <div id="cap-node-az900" class="cap-node p-3 rounded-xl bg-slate-900 border border-slate-700 font-semibold">☁️ AZ-900 Cloud<br><span class="text-[10px] text-slate-400 font-normal">VNets / RBAC / Policy</span></div>
+          <div id="cap-node-linux" class="cap-node p-3 rounded-xl bg-slate-900 border border-slate-700 font-semibold">🐧 Linux VMs<br><span class="text-[10px] text-slate-400 font-normal">systemd / SSH / Nginx</span></div>
+          <div id="cap-node-ps" class="cap-node p-3 rounded-xl bg-slate-900 border border-slate-700 font-semibold">⚡ PowerShell<br><span class="text-[10px] text-slate-400 font-normal">Automation & Audits</span></div>
+        </div>
+
+        <div class="flex flex-wrap gap-2">
+          <button onclick="selectCapstoneScenario(0)" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200">Scenario 1: Laptop Join & Mail Loop</button>
+          <button onclick="selectCapstoneScenario(1)" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200">Scenario 2: Linux Web App Outage in Azure</button>
+          <button onclick="selectCapstoneScenario(2)" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200">Scenario 3: Automated Offboarding Audit</button>
+        </div>
+        <div id="capstone-detail" class="p-4 rounded-xl bg-slate-950/70 border border-slate-800 text-sm text-slate-300">
+          Select a scenario above to highlight how the 5 tracks connect in production.
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== HUB: PRACTICE ==================== -->
+    <section id="hub-practice" class="hub-section hidden space-y-5">
+      <div class="flex flex-wrap gap-2 border-b border-slate-800 pb-3">
+        <button data-psub="games" onclick="switchPracticeSub('games')" class="psub-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition">🎮 Games</button>
+        <button data-psub="quizzes" onclick="switchPracticeSub('quizzes')" class="psub-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition">📝 Quizzes</button>
+        <button data-psub="mocks" onclick="switchPracticeSub('mocks')" class="psub-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition">⏱️ Mock Exams</button>
+        <button data-psub="examsim" onclick="switchPracticeSub('examsim')" class="psub-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition">🖥️ Exam Sim</button>
+        <button data-psub="weak" onclick="switchPracticeSub('weak')" class="psub-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition">🎯 Weak Areas (<span id="psub-weak-count">0</span>)</button>
+        <button data-psub="labs" onclick="switchPracticeSub('labs')" class="psub-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition">🧪 Testing Labs</button>
+        <button data-psub="srs" onclick="switchPracticeSub('srs')" class="psub-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition">🗂️ SRS Cards</button>
+      </div>
+
+      <!-- SUB: GAMES -->
+      <div id="psub-games" class="psub-panel space-y-5">
+        <div class="grid md:grid-cols-2 gap-5">
+          <!-- Linux Terminal Challenge -->
+          <div class="glass rounded-2xl p-5 space-y-4">
+            <div class="flex items-center justify-between">
+              <div>
+                <h3 class="font-bold text-white">🐧 Linux Terminal Challenge</h3>
+                <p class="text-xs text-slate-400">Type the right command to solve each ticket.</p>
+              </div>
+              <span class="px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-300 text-xs font-bold">Streak: <span id="term-streak">0</span></span>
+            </div>
+            <div class="p-3.5 rounded-xl bg-slate-950 border border-slate-800 space-y-1.5">
+              <div class="text-xs font-bold text-cyan-400" id="term-mission-title">Mission 1/6</div>
+              <div class="text-sm text-slate-200" id="term-mission-prompt">Loading...</div>
+              <div class="text-[11px] text-slate-400" id="term-mission-hint"></div>
+            </div>
+            <div class="flex gap-2">
+              <input id="term-input" type="text" placeholder="Type command e.g. journalctl -u nginx..." class="flex-1 px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm font-mono text-emerald-300 focus:outline-none focus:border-indigo-500" onkeydown="if(event.key==='Enter')checkTermCommand()" />
+              <button onclick="checkTermCommand()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold transition">Run</button>
+            </div>
+            <div id="term-output" class="p-3 rounded-xl bg-black/70 border border-slate-800 font-mono text-xs text-slate-300 min-h-[68px] whitespace-pre-wrap">$ Ready for input...</div>
+            <div class="flex justify-between">
+              <button onclick="showTermHint()" class="text-xs text-amber-300 hover:underline">💡 Show Hint</button>
+              <button onclick="nextTermMission()" class="text-xs text-indigo-300 hover:underline">Skip / Next →</button>
+            </div>
+          </div>
+
+          <!-- Speed Triage Game -->
+          <div class="glass rounded-2xl p-5 space-y-4">
+            <div class="flex items-center justify-between">
+              <div>
+                <h3 class="font-bold text-white">⚡ Hybrid Ticket Speed Triage</h3>
+                <p class="text-xs text-slate-400">15 seconds per ticket. Pick the right first check.</p>
+              </div>
+              <span class="px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-300 text-xs font-bold">Score: <span id="triage-score">0</span></span>
+            </div>
+            <div id="triage-box" class="p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-3">
+              <div class="flex justify-between text-xs">
+                <span class="text-indigo-300 font-bold" id="triage-cat">READY</span>
+                <span class="font-mono font-bold text-amber-300" id="triage-timer">15s</span>
+              </div>
+              <p class="text-sm text-slate-200" id="triage-q">Click Start to begin a rapid-fire 2nd line ticket triage round.</p>
+              <div id="triage-opts" class="grid gap-2"></div>
+            </div>
+            <button id="triage-start-btn" onclick="startTriage()" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-bold transition">Start Speed Triage</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- SUB: QUIZZES -->
+      <div id="psub-quizzes" class="psub-panel hidden space-y-4">
+        <div id="quiz-selector" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+        <div id="quiz-runner" class="hidden glass rounded-2xl p-6 space-y-4"></div>
+      </div>
+
+      <!-- SUB: MOCK EXAMS -->
+      <div id="psub-mocks" class="psub-panel hidden space-y-4">
+        <div id="mock-selector" class="grid sm:grid-cols-2 gap-4"></div>
+        <div id="mock-runner" class="hidden glass rounded-2xl p-5 sm:p-6 space-y-4"></div>
+        <div id="mock-results" class="hidden glass rounded-2xl p-5 sm:p-6 space-y-4"></div>
+      </div>
+
+      <!-- SUB: EXAM SIM -->
+      <div id="psub-examsim" class="psub-panel hidden">
+        <div class="glass rounded-2xl p-6 max-w-2xl mx-auto space-y-4 text-center">
+          <div class="text-3xl">🖥️</div>
+          <h3 class="text-xl font-bold text-white">Strict Official Exam Simulator</h3>
+          <p class="text-sm text-slate-300">Simulates a Pearson VUE-style light-theme interface with keyboard shortcuts (<kbd class="px-1.5 py-0.5 rounded bg-slate-800 text-xs">A–D</kbd> select, <kbd class="px-1.5 py-0.5 rounded bg-slate-800 text-xs">M</kbd> mark for review, <kbd class="px-1.5 py-0.5 rounded bg-slate-800 text-xs">←/→</kbd> navigate), Review Screen, and a printable Score Report.</p>
+          <input id="sim-candidate-name" type="text" placeholder="Candidate Name (e.g. Leeroy Chikumbo)" class="w-full max-w-sm mx-auto block px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white text-center" />
+          <div class="flex flex-wrap justify-center gap-3 pt-2">
+            <button onclick="launchExamSim('az900')" class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-sm font-bold transition">Launch AZ-900 Sim</button>
+            <button onclick="launchExamSim('aplus')" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-bold transition">Launch A+ V15 Sim</button>
+            <button onclick="launchExamSim('combined')" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-bold transition">Launch Full Combined Sim</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- SUB: WEAK AREAS -->
+      <div id="psub-weak" class="psub-panel hidden space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h3 class="text-lg font-bold text-white">Weak Areas Drill Queue</h3>
+            <p class="text-xs text-slate-400">Every missed question from Quizzes, Mock Exams, and Exam Sim is saved here automatically.</p>
+          </div>
+          <div class="flex gap-2">
+            <button onclick="startWeakDrill()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold transition">Drill Weak Areas</button>
+            <button id="clear-weak-btn" onclick="clearWeakAreas()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-rose-900/60 border border-slate-700 text-xs font-semibold text-slate-300 transition">Clear Weak Areas</button>
+          </div>
+        </div>
+        <div id="weak-drill-box" class="hidden glass rounded-2xl p-5 space-y-4"></div>
+        <div id="weak-list" class="space-y-3"></div>
+      </div>
+
+      <!-- SUB: TESTING LABS -->
+      <div id="psub-labs" class="psub-panel hidden space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h3 class="text-lg font-bold text-white">Hands-On Testing Labs</h3>
+          <div class="flex flex-wrap gap-1.5" id="lab-filters">
+            <button onclick="setLabFilter('All')" data-lfilter="All" class="lfilter-btn px-3 py-1 rounded-lg text-xs font-semibold border transition">All</button>
+            <button onclick="setLabFilter('Linux')" data-lfilter="Linux" class="lfilter-btn px-3 py-1 rounded-lg text-xs font-semibold border transition">Linux</button>
+            <button onclick="setLabFilter('AZ-900')" data-lfilter="AZ-900" class="lfilter-btn px-3 py-1 rounded-lg text-xs font-semibold border transition">AZ-900</button>
+            <button onclick="setLabFilter('CompTIA A+')" data-lfilter="CompTIA A+" class="lfilter-btn px-3 py-1 rounded-lg text-xs font-semibold border transition">CompTIA A+</button>
+            <button onclick="setLabFilter('2nd Line')" data-lfilter="2nd Line" class="lfilter-btn px-3 py-1 rounded-lg text-xs font-semibold border transition">2nd Line</button>
+            <button onclick="setLabFilter('PowerShell')" data-lfilter="PowerShell" class="lfilter-btn px-3 py-1 rounded-lg text-xs font-semibold border transition">PowerShell</button>
+          </div>
+        </div>
+        <div id="labs-container" class="grid md:grid-cols-2 gap-4"></div>
+      </div>
+
+      <!-- SUB: SRS FLASHCARDS -->
+      <div id="psub-srs" class="psub-panel hidden space-y-4">
+        <div class="max-w-xl mx-auto space-y-4">
+          <div class="flex items-center justify-between text-xs text-slate-400">
+            <span id="srs-progress">Card 1 of 12</span>
+            <span>Mastered: <strong class="text-emerald-400" id="srs-mastered-count">0</strong></span>
+          </div>
+          <div id="srs-card" onclick="flipSrsCard()" class="glass rounded-2xl p-8 min-h-[220px] flex flex-col items-center justify-center text-center cursor-pointer card-hover border border-indigo-500/30">
+            <span id="srs-tag" class="px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-300 text-[10px] font-bold uppercase mb-3">TAG</span>
+            <p id="srs-text" class="text-base sm:text-lg font-bold text-white leading-relaxed">Click to load flashcard</p>
+            <span id="srs-flip-hint" class="text-[11px] text-slate-400 mt-4">Tap card to reveal answer</span>
+          </div>
+          <div id="srs-actions" class="grid grid-cols-3 gap-2">
+            <button onclick="rateSrs('again')" class="py-2.5 rounded-xl bg-rose-600/20 hover:bg-rose-600/30 border border-rose-500/40 text-rose-300 text-xs font-bold transition">Again (Re-queue)</button>
+            <button onclick="rateSrs('good')" class="py-2.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-amber-300 text-xs font-bold transition">Good (+5 XP)</button>
+            <button onclick="rateSrs('easy')" class="py-2.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/40 text-emerald-300 text-xs font-bold transition">Easy (+10 XP)</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== HUB: LIBRARY ==================== -->
+    <section id="hub-library" class="hub-section hidden space-y-5">
+      <div class="flex flex-wrap gap-2 border-b border-slate-800 pb-3">
+        <button data-lsub="videos" onclick="switchLibSub('videos')" class="lsub-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition">🎬 Videos (<span id="cnt-videos">0</span>)</button>
+        <button data-lsub="playlists" onclick="switchLibSub('playlists')" class="lsub-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition">📚 Playlists (5)</button>
+        <button data-lsub="guides" onclick="switchLibSub('guides')" class="lsub-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition">📖 Guides & Docs (<span id="cnt-guides">0</span>)</button>
+      </div>
+
+      <div id="lsub-videos" class="lsub-panel space-y-4">
+        <div class="flex flex-wrap gap-1.5" id="video-cat-filters"></div>
+        <div id="videos-grid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      </div>
+
+      <div id="lsub-playlists" class="lsub-panel hidden space-y-4">
+        <div id="playlists-grid" class="grid md:grid-cols-2 gap-4"></div>
+      </div>
+
+      <div id="lsub-guides" class="lsub-panel hidden space-y-4">
+        <div class="flex flex-wrap gap-1.5" id="guide-cat-filters"></div>
+        <div id="guides-grid" class="grid md:grid-cols-2 gap-4"></div>
+      </div>
+    </section>
+
+    <!-- ==================== HUB: REFERENCE ==================== -->
+    <section id="hub-reference" class="hub-section hidden space-y-5">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-lg font-bold text-white">Copy-Ready Cheat Sheets</h3>
+          <p class="text-xs text-slate-400">Fast desk-side lookup for live 2nd line tickets.</p>
+        </div>
+      </div>
+      <div id="cheatsheets-grid" class="grid md:grid-cols-2 gap-4"></div>
+
+      <!-- PLATFORM NOTES CARD -->
+      <div id="platform-notes-card" class="glass rounded-2xl p-5 border border-indigo-500/30 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <h4 class="font-bold text-white text-sm">Platform Notes: Coursera vs. Hybrid L2 Lab</h4>
+          <button onclick="copyPlatformNotes()" class="px-3 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold transition">Copy Notes</button>
+        </div>
+        <div id="platform-notes-text" class="text-xs sm:text-sm text-slate-300 space-y-2 leading-relaxed">
+          <p><strong>Structured depth &amp; live labs:</strong> Coursera's partner courses offer browser-hosted labs, AI-assisted grading feedback, and consistent production quality—without relying on external YouTube links that can occasionally be removed or paywalled.</p>
+          <p><strong>Cloud sync &amp; community:</strong> Coursera syncs across your phone and desktop and gives you discussion forums (inline lesson discussions generally correlate with meaningfully higher completion rates than solo study). Your app's localStorage is tied to one browser/device.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- FOOTER WITH BACKUP & RESET -->
+  <footer class="border-t border-slate-800/80 bg-slate-950/80 mt-10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-400">
+      <div class="flex flex-wrap items-center gap-3">
+        <span>Hybrid L2 Lab • Offline-ready PWA</span>
+        <button onclick="switchHub('reference'); setTimeout(()=>document.getElementById('platform-notes-card').scrollIntoView({behavior:'smooth'}),100)" class="text-indigo-400 hover:underline">Platform Notes</button>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <button onclick="exportProgress()" class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 font-semibold transition">⬇ Export JSON</button>
+        <label class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 font-semibold transition cursor-pointer">
+          ⬆ Import JSON
+          <input type="file" accept=".json,application/json" class="hidden" onchange="importProgress(event)" />
+        </label>
+        <button id="reset-btn" onclick="resetProgress()" class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-rose-950 border border-slate-700 hover:border-rose-600 text-rose-300 font-semibold transition">Reset Progress</button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- MODULE LESSON MODAL -->
+  <div id="module-modal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass rounded-2xl max-w-2xl w-full max-h-[88vh] overflow-y-auto scrollbar-thin border border-slate-700 p-6 space-y-5">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <span id="mod-tier-badge" class="px-2 py-0.5 rounded text-[10px] font-bold uppercase"></span>
+          <h3 id="mod-title" class="text-xl font-extrabold text-white mt-1"></h3>
+          <p id="mod-subtitle" class="text-xs text-slate-400 mt-0.5"></p>
+        </div>
+        <button onclick="closeModuleModal()" class="text-slate-400 hover:text-white text-xl font-bold px-2">&times;</button>
+      </div>
+      <div id="mod-theory" class="text-sm text-slate-200 space-y-2 leading-relaxed"></div>
+      <div id="mod-cli-box" class="space-y-2">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold text-cyan-400">Copyable CLI / Command Snippet</span>
+          <button onclick="copyModCli()" class="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-xs text-slate-200">Copy</button>
+        </div>
+        <pre id="mod-cli" class="p-3 rounded-xl bg-black/80 border border-slate-800 text-xs font-mono text-emerald-300 overflow-x-auto"></pre>
+      </div>
+      <div class="space-y-2">
+        <div class="text-xs font-bold text-amber-300">Hands-On Tasks &amp; Objectives (+15 XP each)</div>
+        <div id="mod-tasks" class="space-y-2"></div>
+      </div>
+      <div class="pt-3 border-t border-slate-800 flex items-center justify-between">
+        <button onclick="closeModuleModal()" class="px-4 py-2 rounded-xl bg-slate-800 text-xs font-semibold text-slate-200">Close</button>
+        <button id="mod-complete-btn" onclick="toggleCurrentModuleComplete()" class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition"></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- REWARDS & CAREER MODAL -->
+  <div id="rewards-modal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass rounded-2xl max-w-2xl w-full max-h-[88vh] overflow-y-auto scrollbar-thin border border-slate-700 p-6 space-y-5">
+      <div class="flex items-center justify-between">
+        <h3 class="text-xl font-extrabold text-white">🏆 Career Milestones &amp; Rewards</h3>
+        <button onclick="closeRewardsModal()" class="text-slate-400 hover:text-white text-xl font-bold px-2">&times;</button>
+      </div>
+      <div class="space-y-2">
+        <div class="text-xs font-bold uppercase text-indigo-300">Career Job Title Progression</div>
+        <div id="career-roadmap" class="space-y-2"></div>
+      </div>
+      <div class="space-y-2">
+        <div class="text-xs font-bold uppercase text-amber-300">Achievement Badges</div>
+        <div id="badges-grid" class="grid sm:grid-cols-2 gap-2.5"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- OFFICIAL EXAM SIMULATOR OVERLAY (PEARSON VUE STYLE) -->
+  <div id="examsim-overlay" class="fixed inset-0 z-[60] hidden bg-slate-100 text-slate-900 flex flex-col">
+    <div class="bg-[#004c97] text-white px-5 py-3 flex items-center justify-between text-xs sm:text-sm">
+      <div class="font-bold"><span id="sim-hdr-title">AZ-900 Official Exam Simulator</span> • <span id="sim-hdr-name" class="font-normal opacity-90">Candidate</span></div>
+      <div class="flex items-center gap-4">
+        <span>Item <strong id="sim-item-num">1</strong> of <strong id="sim-item-total">10</strong></span>
+        <span class="px-2.5 py-1 rounded bg-white/15 font-mono font-bold" id="sim-timer">15:00</span>
+        <button onclick="exitExamSim()" class="px-2.5 py-1 rounded bg-white/20 hover:bg-white/30 text-xs font-semibold">Exit</button>
+      </div>
+    </div>
+    <div class="flex-1 overflow-y-auto p-6 max-w-4xl w-full mx-auto" id="sim-body"></div>
+    <div class="bg-slate-200 border-t border-slate-300 px-5 py-3 flex items-center justify-between text-xs">
+      <div class="flex items-center gap-2">
+        <button onclick="simToggleFlag()" id="sim-flag-btn" class="px-3 py-1.5 rounded bg-white border border-slate-400 font-semibold hover:bg-amber-50">🚩 Mark for Review (M)</button>
+        <button onclick="simShowReviewScreen()" class="px-3 py-1.5 rounded bg-white border border-slate-400 font-semibold hover:bg-slate-50">Review Screen</button>
+      </div>
+      <div class="flex items-center gap-2">
+        <button onclick="simPrev()" class="px-4 py-1.5 rounded bg-white border border-slate-400 font-semibold hover:bg-slate-50">← Previous</button>
+        <button onclick="simNext()" class="px-4 py-1.5 rounded bg-[#004c97] text-white font-semibold hover:bg-blue-800">Next →</button>
+        <button onclick="simSubmit()" class="px-4 py-1.5 rounded bg-emerald-700 text-white font-semibold hover:bg-emerald-800">Finish &amp; Score</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" class="fixed bottom-5 right-5 z-[70] hidden px-4 py-2.5 rounded-xl bg-slate-900 border border-indigo-500/50 text-white text-xs font-semibold shadow-2xl"></div>
+
+<script>
+// ==================== DATA ====================
+const TIER_XP = { Beginner: 50, Intermediate: 80, Professional: 120 };
+const TIER_STYLE = {
+  Beginner: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30',
+  Intermediate: 'bg-amber-500/15 text-amber-300 border-amber-500/30',
+  Professional: 'bg-rose-500/15 text-rose-300 border-rose-500/30'
+};
+
+const CAREER_RANKS = [
+  { level: 1, minXp: 0, title: 'IT Helpdesk Controller / 1st Line Analyst' },
+  { level: 2, minXp: 250, title: 'IT Operations 2nd Line Engineer' },
+  { level: 3, minXp: 650, title: 'Senior Hybrid Support & Intune Engineer' },
+  { level: 4, minXp: 1200, title: 'Systems & Cloud Engineer (Azure / Linux)' },
+  { level: 5, minXp: 2000, title: 'Cloud Infrastructure Architect / DevOps Engineer' }
+];
+
+const BADGES = [
+  { id: 'first_mod', icon: '🎯', title: 'First Objective', desc: 'Complete your first module', check: s => s.completedModules.length >= 1 },
+  { id: 'task_5', icon: '✅', title: 'Checklist Pro', desc: 'Tick off 5 hands-on tasks', check: s => s.completedTasks.length >= 5 },
+  { id: 'linux_2', icon: '🐧', title: 'CLI Apprentice', desc: 'Complete 2 Linux modules', check: s => s.completedModules.filter(m => m.startsWith('L')).length >= 2 },
+  { id: 'az_2', icon: '☁️', title: 'Azure Ready', desc: 'Complete 2 AZ-900 modules', check: s => s.completedModules.filter(m => m.startsWith('AZ')).length >= 2 },
+  { id: 'ps_2', icon: '⚡', title: 'Script Builder', desc: 'Complete 2 PowerShell modules', check: s => s.completedModules.filter(m => m.startsWith('PS')).length >= 2 },
+  { id: 'lab_1', icon: '🧪', title: 'Lab Rat', desc: 'Complete your first Testing Lab', check: s => s.completedLabs.length >= 1 },
+  { id: 'lab_all', icon: '🔬', title: 'Lab Master', desc: 'Complete all 5 Testing Labs', check: s => s.completedLabs.length >= 5 },
+  { id: 'mock_pass', icon: '🏆', title: 'Exam Passer', desc: 'Pass any timed Mock Exam', check: s => Object.values(s.mockBest).some(v => v >= 700) },
+  { id: 'srs_5', icon: '🗂️', title: 'Memory Builder', desc: 'Master 5 SRS flashcards', check: s => s.masteredCards.length >= 5 },
+  { id: 'capstone', icon: '🌐', title: 'Hybrid Architect', desc: 'Complete the Combined Capstone', check: s => s.capstoneDone }
+];
+
+const TRACKS = [
+  {
+    id: 'linux', title: 'Track 1: Linux', badge: '🐧 Linux CLI & Admin', color: 'emerald',
+    modules: [
+      { id: 'L1', tier: 'Beginner', title: 'Filesystem & Navigation', subtitle: 'FHS layout, ls, cd, pwd, cat, find',
+        theory: ['Linux organizes everything under a single root <code>/</code> directory. Config files live in <code>/etc</code>, logs in <code>/var/log</code>, and user files in <code>/home</code>.', 'Use <code>find</code> and <code>grep</code> to locate logs and configs quickly without guessing paths.'],
+        cli: 'pwd && ls -la /var/log\ngrep -i "error" /var/log/syslog | tail -n 20',
+        tasks: ['List hidden files in your home directory using ls -la', 'Inspect the last 20 lines of a log file with tail -n 20', 'Find all .conf files inside /etc using find'] },
+      { id: 'L2', tier: 'Beginner', title: 'Users, Groups & Permissions', subtitle: 'chmod, chown, sudo, rwx octal',
+        theory: ['Every file has Owner, Group, and Other permissions: Read (4), Write (2), Execute (1). Common values are <code>644</code> for files and <code>755</code> for scripts/directories.', 'Always verify ownership with <code>ls -l</code> before changing permissions on production web or app directories.'],
+        cli: 'chmod 750 deploy.sh\nsudo chown www-data:www-data /var/www/html/index.html',
+        tasks: ['Decode 755 and 640 into rwx permissions', 'Check your user ID and groups with id', 'Explain when to use chmod vs chown'] },
+      { id: 'L3', tier: 'Intermediate', title: 'Services & Logs (systemd)', subtitle: 'systemctl, journalctl, process triage',
+        theory: ['<code>systemd</code> manages background services (units) on modern Linux distributions. When a service crashes, check status first, then pull targeted unit logs with <code>journalctl</code>.', 'Use <code>ps aux</code> or <code>top</code> to identify runaway CPU/memory processes.'],
+        cli: 'sudo systemctl status nginx\nsudo journalctl -u nginx -n 50 --no-pager',
+        tasks: ['Check the active status of a systemd service', 'Pull the last 50 journal entries for a unit', 'Verify config syntax before restarting nginx'] },
+      { id: 'L4', tier: 'Professional', title: 'Networking, Ports & Packages', subtitle: 'ip addr, ss -tulpn, dig, apt',
+        theory: ['Use <code>ss -tulpn</code> instead of legacy <code>netstat</code> to see which process is listening on each TCP/UDP port.', 'Pair <code>dig</code> (DNS resolution) with <code>curl -I</code> (HTTP status headers) to isolate network vs. application failures.'],
+        cli: 'ip addr show && ss -tulpn\ndig microsoft.com +short\ncurl -I https://localhost',
+        tasks: ['Identify listening TCP ports with ss -tulpn', 'Verify DNS resolution using dig', 'Check default routing table with ip route'] }
+    ]
+  },
+  {
+    id: 'az900', title: 'Track 2: AZ-900 (Azure Fundamentals)', badge: '☁️ 2026/2027 Exam Aligned', color: 'blue',
+    note: '<strong>2026 Exam Update:</strong> Core domain weights are Cloud Concepts (25–30%), Azure Architecture & Services (35–40%), and Management & Governance (30–35%). AI/IoT awareness is included in official Microsoft training, while the standalone TCO Calculator is retired.',
+    modules: [
+      { id: 'AZ1', tier: 'Beginner', title: 'Domain 1: Cloud Concepts', subtitle: 'CapEx vs OpEx, Shared Responsibility, IaaS/PaaS/SaaS',
+        theory: ['Cloud shifts upfront <strong>CapEx</strong> hardware purchases to ongoing <strong>OpEx</strong> consumption-based pricing.', 'Under the <strong>Shared Responsibility Model</strong>, your data, devices, and accounts/identities are always your responsibility across IaaS, PaaS, and SaaS.'],
+        cli: '# Mental shortcut: Who patches the OS?\n# You -> IaaS (VMs)\n# Microsoft + you deploy code -> PaaS (App Service)\n# Microsoft + you log in -> SaaS (Microsoft 365)',
+        tasks: ['Contrast vertical scaling vs horizontal scaling', 'Explain elasticity vs scalability in one sentence', 'Sort 3 workloads into IaaS, PaaS, and SaaS'] },
+      { id: 'AZ2', tier: 'Beginner', title: 'Domain 2a: Regions, Zones & Hierarchy', subtitle: 'AZs, Region Pairs, Management Groups',
+        theory: ['<strong>Availability Zones</strong> protect against a single datacenter building failing (independent power, cooling, networking). <strong>Region Pairs</strong> protect against a full regional disaster.', 'Hierarchy top-down: <strong>Management Group → Subscription → Resource Group → Resource</strong>. Policies flow down; costs roll up.'],
+        cli: 'az account list --output table\naz group create --name rg-az900-lab --location uksouth',
+        tasks: ['State why a Resource Group region does not restrict residency', 'Map the 4 levels of the Azure hierarchy', 'Compare Availability Set vs Availability Zone'] },
+      { id: 'AZ3', tier: 'Intermediate', title: 'Domain 2b: Compute, Net & Storage', subtitle: 'VPN vs ExpressRoute, LRS/ZRS/GRS, Data Box',
+        theory: ['<strong>VPN Gateway</strong> creates an encrypted tunnel over the public internet. <strong>ExpressRoute</strong> uses a private dedicated circuit that avoids the public internet.', 'Storage redundancy: <strong>LRS</strong> (1 datacenter), <strong>ZRS</strong> (3 AZs in 1 region), <strong>GRS</strong> (paired region), <strong>GZRS</strong> (ZRS + paired region).'],
+        cli: 'az storage account create -n stlabdemo01 -g rg-az900-lab -l uksouth --sku Standard_ZRS',
+        tasks: ['Pick the cheapest redundancy to survive a datacenter outage', 'Contrast AzCopy vs Storage Explorer vs Data Box', 'Explain why Archive tier cannot be read instantly'] },
+      { id: 'AZ4', tier: 'Intermediate', title: 'Domain 3: Governance & Monitoring', subtitle: 'Policy, RBAC, Locks, Monitor, Advisor',
+        theory: ['<strong>RBAC</strong> = who can act. <strong>Azure Policy</strong> = what configs are allowed (e.g., UK regions only). <strong>Locks</strong> (<code>CanNotDelete</code> / <code>ReadOnly</code>) = block deletion/edits even for Owners.', '<strong>Service Health</strong> = Azure outages. <strong>Monitor</strong> = your telemetry/alerts. <strong>Advisor</strong> = best-practice recommendations.'],
+        cli: 'az lock create --name protect-prod --resource-group rg-az900-lab --lock-type CanNotDelete',
+        tasks: ['Separate Azure Policy from RBAC using who vs what', 'Compare CanNotDelete vs ReadOnly locks', 'Match Service Health vs Advisor vs Monitor'] }
+    ]
+  },
+  {
+    id: 'aplus', title: 'Track 3: CompTIA A+ V15', badge: '💻 220-1201 & 220-1202', color: 'amber',
+    note: '<strong>V15 Version Note:</strong> V15 (220-1201 Core 1 & 220-1202 Core 2) replaced 220-1101/1102 in 2025, emphasizing Windows 11, TPM 2.0, NVMe, DDR5, USB-C/Thunderbolt 4, and MDM.',
+    modules: [
+      { id: 'A1', tier: 'Beginner', title: 'Core 1: Hardware & Ports', subtitle: 'DDR5, NVMe, Thunderbolt 4, TCP/UDP ports',
+        theory: ['Memorize key ports: <strong>80</strong> HTTP, <strong>443</strong> HTTPS, <strong>445</strong> SMB, <strong>3389</strong> RDP, <strong>22</strong> SSH, <strong>53</strong> DNS.', 'Thunderbolt 4 supports up to <strong>40 Gbps</strong> over USB-C.'],
+        cli: 'wmic memorychip get speed,capacity\n# Check disk health / NVMe status in Windows PowerShell:\nGet-PhysicalDisk | Format-Table FriendlyName, MediaType, HealthStatus',
+        tasks: ['List the default ports for HTTPS, SMB, RDP, and SSH', 'Identify maximum speed of Thunderbolt 4', 'Verify physical disk health using PowerShell'] },
+      { id: 'A2', tier: 'Beginner', title: 'Core 1: Troubleshooting Methodology', subtitle: '6-step process, always check simplest first',
+        theory: ['CompTIA 6 steps: Identify problem → Establish theory → Test theory → Establish plan → Verify full system functionality → Document findings.', 'Always rule out the simplest cause first (e.g., projector input source before swapping cables or bulbs).'],
+        cli: 'ipconfig /all\nping 8.8.8.8\nnslookup microsoft.com',
+        tasks: ['Walk through the 6-step troubleshooting model', 'Test connectivity vs DNS using ping and nslookup', 'Document root cause and prevention steps'] },
+      { id: 'A3', tier: 'Intermediate', title: 'Core 2: Windows 11, TPM & Recovery', subtitle: 'TPM 2.0, BitLocker, SFC, DISM',
+        theory: ['Windows 11 requires <strong>TPM 2.0</strong> and UEFI Secure Boot; TPM also securely stores BitLocker encryption keys.', 'Use <code>DISM /Online /Cleanup-Image /RestoreHealth</code> followed by <code>sfc /scannow</code> to repair corrupted Windows system files.'],
+        cli: 'DISM /Online /Cleanup-Image /RestoreHealth\nsfc /scannow\nmanage-bde -status',
+        tasks: ['Verify BitLocker encryption status with manage-bde', 'Confirm TPM 2.0 presence using tpm.msc or PowerShell', 'Run SFC after DISM to fix OS corruption'] },
+      { id: 'A4', tier: 'Intermediate', title: 'Core 2: Security & MDM Operations', subtitle: 'Phishing, ransomware, Intune remote wipe',
+        theory: ['For a lost or stolen corporate phone, immediately initiate a <strong>remote wipe via MDM</strong> (e.g., Intune) to protect company email and data.', 'Distinguish phishing (impersonation for credentials) from ransomware (file encryption extortion).'],
+        cli: '# Always verify suspicious emails:\n# 1. Inspect sender domain & headers\n# 2. Do NOT click links\n# 3. Reset credentials & revoke sessions if entered',
+        tasks: ['List first 3 actions when a corporate device is stolen', 'Identify phishing indicators in a sample header', 'Verify MFA enrollment for privileged users'] }
+    ]
+  },
+  {
+    id: 'hybrid', title: 'Track 4: 2nd Line Hybrid Troubleshooting', badge: '🔄 TIEVA MSP Queue', color: 'indigo',
+    modules: [
+      { id: 'H1', tier: 'Intermediate', title: 'Entra ID Connect & Hybrid Sync', subtitle: 'OU filtering, duplicate proxyAddresses, delta sync',
+        theory: ['When on-prem AD users fail to sync to Microsoft 365, verify OU filtering scope, check Event Viewer (<code>Applications and Services Logs → Microsoft → AzureADSync</code>), and look for duplicate <code>UPN</code> or <code>proxyAddresses</code> conflicts.', 'Force a quick delta sync rather than a full initial sync unless filtering rules changed.'],
+        cli: 'Start-ADSyncSyncCycle -PolicyType Delta\nGet-ADSyncScheduler',
+        tasks: ['Check the sync scheduler interval with Get-ADSyncScheduler', 'Trigger a delta sync cycle', 'Identify stale/duplicate SMTP or UPN conflicts'] },
+      { id: 'H2', tier: 'Intermediate', title: 'Intune & Hybrid Azure AD Join', subtitle: 'dsregcmd /status, MDMUrl, 0x8018xxxx',
+        theory: ['<strong>Entra Join</strong> and <strong>Intune MDM Enrollment</strong> are separate processes. If <code>AzureAdJoined: YES</code> appears without <code>MDMUrl</code>, check Automatic Enrollment MDM User Scope and user Intune licensing.', 'Use Event Viewer under <code>DeviceManagement-Enterprise-Diagnostics-Provider</code> for enrollment errors like <code>0x80180002</code>.'],
+        cli: 'dsregcmd /status\n# Look for: AzureAdJoined: YES, DomainJoined: YES, MDMUrl: https://enrollment.manage.microsoft.com',
+        tasks: ['Decode AzureAdJoined vs DomainJoined vs MDMUrl', 'Confirm MDM User Scope in Entra ID', 'Locate Intune enrollment error logs in Event Viewer'] },
+      { id: 'H3', tier: 'Professional', title: 'Exchange Hybrid & Mail Flow', subtitle: '550 5.1.1 X500, 554 5.4.14 loops, Message Trace',
+        theory: ['<code>550 5.1.1</code> after an email rename usually means cached Outlook autocomplete is using the old <code>LegacyExchangeDN</code>—add it as an <strong>X500:</strong> proxy address.', '<code>554 5.4.14 Hop Count Exceeded</code> means an Exchange Online ↔ on-prem routing loop (check accepted domains, connectors, and smart hosts).'],
+        cli: '# Add X500 alias example in Exchange Online PowerShell:\nSet-Mailbox -Identity user@domain.com -EmailAddresses @{Add="X500:/o=Org/ou=Exchange Administrative Group/cn=Recipients/cn=olduser"}',
+        tasks: ['Run a Message Trace and inspect full NDR status code', 'Fix a 550 5.1.1 autocomplete bounce with X500', 'Diagnose a 554 5.4.14 routing loop across connectors'] },
+      { id: 'H4', tier: 'Professional', title: 'Core AD, DNS, DHCP & 9-Step RCA', subtitle: 'Evidence-first escalation framework',
+        theory: ['Follow a repeatable 2nd-line RCA flow: <strong>Symptom → Scope → Evidence → Root Cause → Fix → Validation</strong>.', 'Document exact log lines, timestamps, and tested steps before escalating to 3rd line.'],
+        cli: 'dcdiag /test:dns\ngpresult /r\nipconfig /flushdns',
+        tasks: ['Check applied Group Policies with gpresult /r', 'Verify DNS resolution against the domain controller', 'Write a clean evidence-first escalation note'] }
+    ]
+  },
+  {
+    id: 'powershell', title: 'Track 5: PowerShell Automation', badge: '⚡ PowerShell 7.6 LTS / M365', color: 'cyan',
+    note: '<strong>Modern PowerShell Standard:</strong> Use <strong>PowerShell 7.6 LTS</strong> for modern cross-platform automation alongside Windows PowerShell 5.1 for legacy modules. Always run <code>Get-</code> and export to CSV before running <code>Set-</code> or <code>Remove-</code>.',
+    modules: [
+      { id: 'PS1', tier: 'Beginner', title: 'Foundations & The Object Pipeline', subtitle: 'Verb-Noun, Where-Object, Export-Csv',
+        theory: ['Unlike bash (which passes text), PowerShell passes <strong>structured objects</strong> through the pipeline (<code>|</code>), making filtering and reporting accurate.', 'Check your version with <code>$PSVersionTable</code> and always strip CSV metadata headers with <code>-NoTypeInformation</code>.'],
+        cli: '$PSVersionTable\nGet-Service | Where-Object { $_.Status -eq "Stopped" } | Select-Object Name, Status | Export-Csv C:\\Temp\\stopped.csv -NoTypeInformation',
+        tasks: ['Check PowerShell version using $PSVersionTable', 'Filter stopped services with Where-Object', 'Export clean results using Export-Csv -NoTypeInformation'] },
+      { id: 'PS2', tier: 'Intermediate', title: 'Scripting, Loops & Error Handling', subtitle: 'try/catch/finally, Start-Transcript, -WhatIf',
+        theory: ['Use <code>-ErrorAction Stop</code> inside a <code>try</code> block so non-terminating errors trigger your <code>catch</code> handler instead of silently continuing.', 'Always wrap production ticket scripts in <code>Start-Transcript</code> / <code>Stop-Transcript</code> for a full audit log.'],
+        cli: 'Start-Transcript -Path "C:\\Logs\\ticket.log" -Append\ntry {\n  Get-Process -Name "spooler" -ErrorAction Stop\n} catch {\n  Write-Warning "Error: $($_.Exception.Message)"\n} finally {\n  Stop-Transcript\n}',
+        tasks: ['Write a try/catch/finally block with -ErrorAction Stop', 'Enable Start-Transcript audit logging', 'Dry-run a destructive cmdlet with -WhatIf'] },
+      { id: 'PS3', tier: 'Intermediate', title: 'M365, Entra & Exchange Automation', subtitle: 'Mailbox audits, forwarding rules, safe Get- before Set-',
+        theory: ['The 80/20 rule for M365 admins: master <code>Connect-</code>, <code>Get-</code>, and <code>Set-</code>/<code>New-</code>. Audit external forwarding rules regularly to spot compromised mailboxes.', 'Always export current state to CSV before applying bulk changes.'],
+        cli: 'Get-Mailbox -ResultSize Unlimited | Where-Object { $_.ForwardingSmtpAddress -ne $null } | Select-Object DisplayName, ForwardingSmtpAddress',
+        tasks: ['Audit mailbox forwarding rules across a tenant', 'Follow Get- → Export-Csv → review → Set- workflow', 'Build an inactive-user CSV report outline'] },
+      { id: 'PS4', tier: 'Professional', title: 'Remoting, Security & Secrets', subtitle: 'Invoke-Command, PSScriptAnalyzer, Key Vault',
+        theory: ['Run read-only checks across multiple Windows servers securely with <code>Invoke-Command</code> over WinRM.', 'Never hardcode plaintext passwords in scripts—use <code>Get-Credential</code>, <code>Export-Clixml</code> (DPAPI), or Azure Key Vault.'],
+        cli: 'Invoke-Command -ComputerName Server01, Server02 -ScriptBlock { Get-Service -Name WinRM }',
+        tasks: ['Test a read-only Invoke-Command check', 'Replace hardcoded credentials with Get-Credential / Key Vault', 'Lint a script for best practices with PSScriptAnalyzer'] }
+    ]
+  }
+];
+
+const CAPSTONE_SCENARIOS = [
+  {
+    nodes: ['cap-node-aplus', 'cap-node-hybrid', 'cap-node-ps'],
+    html: '<strong>Laptop Join &amp; Mail Loop:</strong> A Windows 11 laptop (<em>A+ V15: TPM 2.0 / BitLocker</em>) joins Entra ID but lacks Intune policies (<em>2nd Line: dsregcmd /status missing MDMUrl</em>). After renaming the user email, colleagues hit a <code>550 5.1.1</code> bounce—fixed with an <code>X500:</code> proxy address via <em>PowerShell</em>.'
+  },
+  {
+    nodes: ['cap-node-az900', 'cap-node-linux'],
+    html: '<strong>Linux Web App Outage in Azure:</strong> An <em>AZ-900</em> Ubuntu VM hosted in an Availability Zone stops answering HTTP requests. You check NSG port 443 rules (<em>AZ-900</em>), SSH in, inspect <code>journalctl -u nginx -n 50</code>, and confirm listeners with <code>ss -tulpn</code> (<em>Linux</em>).'
+  },
+  {
+    nodes: ['cap-node-hybrid', 'cap-node-az900', 'cap-node-ps'],
+    html: '<strong>Automated Offboarding Audit:</strong> Using <em>PowerShell 7.6 LTS</em> with <code>try/catch</code> and <code>Start-Transcript</code>, you audit Entra ID sign-ins, remove Exchange forwarding rules (<em>2nd Line</em>), and verify RBAC roles are revoked across Azure subscriptions (<em>AZ-900</em>).'
+  }
+];
+
+const LABS = [
+  { id: 'L-LAB1', subject: 'Linux', tier: 'Intermediate', xp: 80, title: 'Diagnose Failed nginx Service & Port',
+    scenario: 'A client web server is returning 502/connection refused after a config change.',
+    steps: [
+      { prompt: 'Check systemd status of nginx', cmd: 'systemctl status nginx', out: '● nginx.service - failed (Result: exit-code)\n  Process: config syntax error on line 42' },
+      { prompt: 'Pull the last 50 journal logs for nginx', cmd: 'journalctl -u nginx -n 50 --no-pager', out: 'nginx: [emerg] unexpected end of file in /etc/nginx/sites-enabled/default:42' },
+      { prompt: 'Verify active listening ports', cmd: 'ss -tulpn', out: 'tcp  LISTEN 0 128 0.0.0.0:22  0.0.0.0:* users:(("sshd",pid=712))' }
+    ]
+  },
+  { id: 'AZ-LAB1', subject: 'AZ-900', tier: 'Beginner', xp: 60, title: 'Resource Group, Delete Lock & ZRS Storage',
+    scenario: 'Deploy a protected lifecycle Resource Group and verify redundancy before go-live.',
+    steps: [
+      { prompt: 'Create a UK South Resource Group', cmd: 'az group create -n rg-prod-uk -l uksouth', out: '{ "location": "uksouth", "name": "rg-prod-uk", "provisioningState": "Succeeded" }' },
+      { prompt: 'Apply a CanNotDelete lock', cmd: 'az lock create --name protect-prod -g rg-prod-uk --lock-type CanNotDelete', out: '{ "level": "CanNotDelete", "name": "protect-prod" }' },
+      { prompt: 'Create a ZRS storage account', cmd: 'az storage account create -n stprodl201 -g rg-prod-uk -l uksouth --sku Standard_ZRS', out: '{ "sku": { "name": "Standard_ZRS" }, "provisioningState": "Succeeded" }' }
+    ]
+  },
+  { id: 'A-LAB1', subject: 'CompTIA A+', tier: 'Beginner', xp: 60, title: 'Win 11 TPM 2.0 & BitLocker Remediation',
+    scenario: 'A user laptop fails Windows 11 upgrade readiness and shows intermittent OS errors.',
+    steps: [
+      { prompt: 'Check BitLocker encryption status', cmd: 'manage-bde -status', out: 'Volume C: [OSDisk] Conversion Status: Fully Encrypted | Protection Status: On' },
+      { prompt: 'Repair Windows component store', cmd: 'DISM /Online /Cleanup-Image /RestoreHealth', out: 'The restore operation completed successfully.' },
+      { prompt: 'Scan and repair system files', cmd: 'sfc /scannow', out: 'Windows Resource Protection found corrupt files and successfully repaired them.' }
+    ]
+  },
+  { id: 'H-LAB1', subject: '2nd Line', tier: 'Professional', xp: 100, title: 'Entra Connect Sync & Intune dsregcmd Triage',
+    scenario: 'User is in Entra ID, laptop shows joined, but no Intune policies apply.',
+    steps: [
+      { prompt: 'Run a delta sync cycle on Entra Connect', cmd: 'Start-ADSyncSyncCycle -PolicyType Delta', out: 'Result: Success' },
+      { prompt: 'Check device join and MDM URL status', cmd: 'dsregcmd /status', out: 'AzureAdJoined : YES\nDomainJoined  : YES\nMDMUrl        : (blank - check MDM User Scope & license!)' },
+      { prompt: 'Check Group Policy application', cmd: 'gpresult /r', out: 'Applied Group Policy Objects: Default Domain Policy, Intune-AutoEnroll' }
+    ]
+  },
+  { id: 'PS-LAB1', subject: 'PowerShell', tier: 'Intermediate', xp: 80, title: 'Safe Evidence-First Print Spooler Audit',
+    scenario: 'A client reports intermittent print failures across two servers. Gather evidence safely without blind restarts.',
+    steps: [
+      { prompt: 'Check PowerShell version first', cmd: '$PSVersionTable.PSVersion', out: 'Major  Minor  Patch\n7      6      0' },
+      { prompt: 'Inspect Spooler service status safely', cmd: 'Get-Service -Name Spooler -ErrorAction Stop', out: 'Status   Name     DisplayName\nStopped  Spooler  Print Spooler' },
+      { prompt: 'Export evidence cleanly to CSV', cmd: 'Get-Service Spooler | Export-Csv C:\\Temp\\spooler.csv -NoTypeInformation', out: 'CSV exported with 1 record (no type metadata header).' },
+      { prompt: 'Wrap future runs with transcript logging', cmd: 'Start-Transcript -Path C:\\Logs\\ticket.log -Append', out: 'Transcript started, output file is C:\\Logs\\ticket.log' }
+    ]
+  }
+];
+
+const ALL_QUESTIONS = [
+  // AZ-900 (10)
+  { id: 'az1', cat: 'AZ-900', domain: 'Cloud Concepts', q: 'A company stops buying physical servers upfront and pays monthly only for what it consumes. This moves spending from:', opts: ['OpEx to CapEx', 'CapEx to OpEx', 'Public to Private cloud', 'Serverless to IaaS'], ans: 1, exp: 'Upfront hardware purchases are CapEx; ongoing pay-as-you-go cloud bills are OpEx.' },
+  { id: 'az2', cat: 'AZ-900', domain: 'Cloud Concepts', q: 'Under the shared responsibility model, which remains the customer’s responsibility in EVERY cloud model?', opts: ['Physical hosts', 'Datacenter network', 'OS patching', 'Information, data, and identities'], ans: 3, exp: 'Data, devices, and accounts/identities never shift to Microsoft across IaaS, PaaS, or SaaS.' },
+  { id: 'az3', cat: 'AZ-900', domain: 'Cloud Concepts', q: 'A dev team wants to deploy web app code without provisioning or patching an OS. Which service type fits?', opts: ['IaaS', 'PaaS', 'SaaS', 'On-premises'], ans: 1, exp: 'PaaS (such as Azure App Service) lets you focus on code while Microsoft manages the OS and runtime.' },
+  { id: 'az4', cat: 'AZ-900', domain: 'Architecture & Services', q: 'What are Azure Availability Zones?', opts: ['Separate subscriptions in a management group', 'Physically separate datacenter groups within a single region with independent power, cooling, and networking', 'Logical resource folders', 'Paired regions 300+ miles apart'], ans: 1, exp: 'Availability Zones protect against an entire datacenter building failing inside one region.' },
+  { id: 'az5', cat: 'AZ-900', domain: 'Architecture & Services', q: 'Which storage redundancy replicates data across 3 AZs within a single region at the lowest cost?', opts: ['LRS', 'ZRS', 'GRS', 'GZRS'], ans: 1, exp: 'ZRS keeps 3 copies across 3 Availability Zones in the primary region.' },
+  { id: 'az6', cat: 'AZ-900', domain: 'Architecture & Services', q: 'Which option provides a private, dedicated connection from on-prem to Azure avoiding the public internet?', opts: ['Point-to-Site VPN', 'Site-to-Site VPN Gateway', 'ExpressRoute', 'VNet Peering'], ans: 2, exp: 'ExpressRoute avoids the public internet; VPN Gateway uses an encrypted tunnel over the internet.' },
+  { id: 'az7', cat: 'AZ-900', domain: 'Architecture & Services', q: 'You need to migrate 60 TB of archived files from a site with a slow internet link. Which service fits?', opts: ['AzCopy', 'Azure File Sync', 'Azure Data Box', 'Azure Migrate'], ans: 2, exp: 'Azure Data Box ships a physical ruggedized storage appliance when bandwidth is the bottleneck.' },
+  { id: 'az8', cat: 'AZ-900', domain: 'Management & Governance', q: 'Which lock prevents accidental deletion of a production SQL DB while still allowing reads and edits?', opts: ['ReadOnly lock', 'CanNotDelete lock', 'Azure Policy deny', 'Budget alert'], ans: 1, exp: 'CanNotDelete allows authorized reads and modifications while blocking deletion.' },
+  { id: 'az9', cat: 'AZ-900', domain: 'Management & Governance', q: 'Which feature enforces that resources may only be deployed in approved regions (e.g., UK South/West)?', opts: ['Azure RBAC', 'Azure Policy', 'Azure Advisor', 'Azure Monitor'], ans: 1, exp: 'Azure Policy controls what configurations are allowed; RBAC controls who can act.' },
+  { id: 'az10', cat: 'AZ-900', domain: 'Management & Governance', q: 'Where should you assign one governance policy to apply across multiple Azure subscriptions at once?', opts: ['Resource Group', 'Tag', 'Management Group', 'Virtual Network'], ans: 2, exp: 'Management Groups sit above subscriptions and inherit policies downward.' },
+  // CompTIA A+ V15 (6)
+  { id: 'a1', cat: 'CompTIA A+', domain: 'Core 1 Networking', q: 'Which TCP port does HTTPS use by default?', opts: ['80', '443', '445', '3389'], ans: 1, exp: 'TCP 443 = HTTPS; 80 = HTTP, 445 = SMB, 3389 = RDP.' },
+  { id: 'a2', cat: 'CompTIA A+', domain: 'Core 1 Hardware', q: 'What is the maximum data rate of a Thunderbolt 4 port?', opts: ['10 Gbps', '20 Gbps', '40 Gbps', '480 Mbps'], ans: 2, exp: 'Thunderbolt 4 delivers up to 40 Gbps over USB-C.' },
+  { id: 'a3', cat: 'CompTIA A+', domain: 'Core 1 Troubleshooting', q: 'A projector powers on and shows "HDMI2: No Signal Found". What should you try FIRST?', opts: ['Replace the bulb', 'Swap the HDMI cable', 'Change the input source on the projector', 'Update GPU drivers'], ans: 2, exp: 'Always test the simplest cause first—switching the input source to match the connected port.' },
+  { id: 'a4', cat: 'CompTIA A+', domain: 'Core 2 OS', q: 'Which chip stores encryption keys, supports BitLocker, and must be version 2.0 for Windows 11?', opts: ['CMOS', 'TPM', 'BIOS', 'UEFI'], ans: 1, exp: 'Trusted Platform Module (TPM) 2.0 is required for Windows 11 and BitLocker.' },
+  { id: 'a5', cat: 'CompTIA A+', domain: 'Core 2 Security', q: 'An email impersonates IT asking staff to click a link and re-enter passwords. What attack is this?', opts: ['Ransomware', 'Phishing', 'SQL Injection', 'DDoS'], ans: 1, exp: 'Phishing impersonates a trusted sender to steal credentials.' },
+  { id: 'a6', cat: 'CompTIA A+', domain: 'Core 2 Mobile/MDM', q: 'A company-owned smartphone with corporate email is reported stolen. What should you do FIRST?', opts: ['Restore from backup', 'Push AV scan', 'Call carrier for ringtone', 'Initiate a remote wipe via MDM (e.g., Intune)'], ans: 3, exp: 'Remote wipe via MDM immediately protects corporate data.' },
+  // 2nd Line Hybrid & Linux (4)
+  { id: 'h1', cat: '2nd Line', domain: 'Intune / Hybrid Join', q: 'dsregcmd /status shows AzureAdJoined: YES, yet no Intune policies apply. What check comes FIRST?', opts: ['Restart the DC', 'Verify MDM User Scope / Auto-Enrollment & Intune license', 'Reimage immediately', 'Reset user password'], ans: 1, exp: 'Entra Join and Intune MDM Enrollment are separate; missing MDM User Scope or license blocks enrollment.' },
+  { id: 'h2', cat: '2nd Line', domain: 'Exchange Hybrid', q: 'After renaming a user’s primary SMTP, cached Outlook autocomplete gets a 550 5.1.1 NDR. Fix?', opts: ['Wait 72h for DNS', 'Add the old LegacyExchangeDN as an X500: proxy address', 'Disable SPF', 'Delete the mailbox'], ans: 1, exp: 'An X500 proxy address matching the old LegacyExchangeDN keeps autocomplete working.' },
+  { id: 'h3', cat: '2nd Line', domain: 'Exchange Hybrid', q: 'Emails bounce between Exchange Online and on-prem with 554 5.4.14 Hop Count Exceeded. Cause?', opts: ['Full mailbox', 'Hybrid mail-flow routing loop (connectors/accepted domains/smart host)', 'Blocked attachment', 'Expired password'], ans: 1, exp: '554 5.4.14 is the classic Exchange Online ↔ on-prem routing loop error.' },
+  { id: 'l1', cat: 'Linux', domain: 'systemd & Logs', q: 'nginx fails to start after an edit. Which command shows the latest systemd error logs for nginx?', opts: ['ls -la /var/log', 'journalctl -u nginx -n 50 --no-pager', 'cat /etc/passwd', 'chmod +x nginx'], ans: 1, exp: 'journalctl -u <service> filters systemd logs directly to that unit.' }
+];
+
+const VIDEOS = [
+  { id: 'v1', cat: 'Entra Connect', title: '#55 Microsoft Entra Connect Sync Troubleshooting', channel: 'Labs Hands On', dur: '2026', url: 'https://www.youtube.com/watch?v=WpGYQVOW0Bg' },
+  { id: 'v2', cat: 'Entra Connect', title: "Entra ID Connect Sync Issues? You're Probably Doing This Wrong", channel: 'Alt Plus Shift Lab', dur: '9:53', url: 'http://www.youtube.com/watch?v=G_3vMSms3bE' },
+  { id: 'v3', cat: 'Entra Connect', title: 'Microsoft Entra ID Troubleshooting After Migration: Logs & Ops', channel: 'KryptoMindz Technologies', dur: '2026', url: 'https://www.youtube.com/watch?v=k5xnngwhfhQ' },
+  { id: 'v4', cat: 'Entra Connect', title: 'Goodbye Windows Server Hybrid Hello Cloud Native!', channel: 'Andy Malone MVP', dur: '2026', url: 'https://www.youtube.com/watch?v=qQK2Jbx2GX0' },
+  { id: 'v5', cat: 'Intune', title: 'Microsoft Intune Enrollment Troubleshooting Complete Masterclass', channel: 'M365 Admin & Support Hub', dur: '15:57', url: 'http://www.youtube.com/watch?v=QcUU7Pn6ruY' },
+  { id: 'v6', cat: 'Intune', title: "Entra Joined But Intune Isn't Working? Here's Why (2026)", channel: 'IT Network Hub', dur: '8:56', url: 'https://www.youtube.com/watch?v=2TvTG9azKpc' },
+  { id: 'v7', cat: 'Intune', title: 'Troubleshooting Intune Sync Issues: 5 Fixes [2026]', channel: 'Tech-Fixx', dur: '2026', url: 'https://www.youtube.com/watch?v=-YVxOTvAIoY' },
+  { id: 'v8', cat: 'Intune', title: 'MS244 - Intune Advanced Troubleshooting', channel: 'Alien Tech Champion', dur: '6:45', url: 'http://www.youtube.com/watch?v=L_TU0IO_NRk' },
+  { id: 'v9', cat: 'Exchange', title: 'Top 5 Real-World Exchange Online Mail Flow Troubleshooting', channel: 'M365 Admin & Support Hub', dur: '16:41', url: 'http://www.youtube.com/watch?v=JkPY9oKVc_o' },
+  { id: 'v10', cat: 'Exchange', title: 'M365 Exchange Online L2/SME Mail Flow & DNS Troubleshooting', channel: 'M365 Admin & Support Hub', dur: '7:11', url: 'http://www.youtube.com/watch?v=hmt65bt2pFQ' },
+  { id: 'v11', cat: 'Exchange', title: 'Hybrid Migration Preparation | Entra ID Setup & HCW', channel: 'YouTube', dur: '2025', url: 'https://www.youtube.com/watch?v=Ial5-CQiLiQ' },
+  { id: 'v12', cat: 'Mindset', title: 'A 9-Step Troubleshooting Process for Almost Any IT Issue', channel: "Jake's Tech", dur: '9:16', url: 'http://www.youtube.com/watch?v=8hqBKRbHEqQ' },
+  { id: 'v13', cat: 'AZ-900', title: 'AZ-900 Microsoft Azure Fundamentals (Full Course 2026)', channel: 'Geekdom Academy', dur: '3:44:44', url: 'https://youtu.be/BgvoTTK42W4' },
+  { id: 'v14', cat: 'AZ-900', title: 'Microsoft Certified Azure Fundamentals Full Course (2027)', channel: 'AI With Soleyman', dur: '1:05:16', url: 'https://youtu.be/WhOVLUboP1g' },
+  { id: 'v15', cat: 'AZ-900', title: 'AZ-900 Full Revision (Animated) in 2 Hours', channel: 'KnowledgeCatch', dur: '1:48:57', url: 'https://youtu.be/nLfmE06AA88' },
+  { id: 'v16', cat: 'AZ-900', title: 'AZ-900 Study Cram - 2027 Edition', channel: "John Savill's Technical Training", dur: '2:21:47', url: 'https://youtu.be/ukzA54oxToc' },
+  { id: 'v17', cat: 'AZ-900', title: 'AZ-900 Full Course 2026: Azure Fundamentals in 7.5 Hours', channel: 'CertCrush', dur: '7:37:23', url: 'https://youtu.be/9L-WWBDQCRA' }
+];
+
+const DEFAULT_PLAYLISTS = [
+  { id: 'pl1', title: 'YouTube Playlist 1', tag: 'Linux / IT', url: 'https://youtube.com/playlist?list=PLT98CRl2KxKHKd_tH3ssq0HPrThx2hESW&si=7jkT_MS0yiWe2weJ' },
+  { id: 'pl2', title: 'YouTube Playlist 2', tag: 'Linux / CLI', url: 'https://youtube.com/playlist?list=PLT98CRl2KxKHaKA9-4_I38sLzK134p4GJ&si=fZF61bWUwYw2x3Al' },
+  { id: 'pl3', title: 'YouTube Playlist 3', tag: 'Cloud / M365', url: 'https://youtube.com/playlist?list=PLc6LqxQFwub_mlYYO4r3MrRKBf-9s84Yq&si=hryNhnF5_4EFSNej' },
+  { id: 'pl4', title: 'YouTube Playlist 4', tag: 'CompTIA A+', url: 'https://youtube.com/playlist?list=PLG49S3nxzAnnes8ZGI-OBlKEukHCX46N8&si=FCh-5mFh5F0XJ0gZ' },
+  { id: 'pl5', title: 'YouTube Playlist 5', tag: 'CompTIA Core 2', url: 'https://youtube.com/playlist?list=PLG49S3nxzAnn7PDGQ17m5AYbDRhnW7vOb&si=lSCm4DHTiRBNEKK0' }
+];
+
+const GUIDES = [
+  { id: 'g1', cat: 'Linux', title: 'Linux Learning Roadmap: Beginner to Expert', source: 'Coursera (Nov 2026)', url: 'https://www.coursera.org/resources/linux-learning-roadmap' },
+  { id: 'g2', cat: 'Linux', title: 'Linux System Administration in 2026: Complete Guide', source: 'Medium (Jun 2026)', url: 'https://medium.com/@corevistaguide/linux-system-administration-in-2026-the-complete-guide-to-managing-secure-scalable-and-automated-4819e3d24896' },
+  { id: 'g3', cat: 'AZ-900', title: 'Official Study Guide for Exam AZ-900', source: 'Microsoft Learn (Jul 2026)', url: 'https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/az-900' },
+  { id: 'g4', cat: 'AZ-900', title: 'AZ-900 Study Guide: 4-Week Plan to Pass in 2026', source: 'CertCrush (Jun 2026)', url: 'https://www.certcrush.app/blog/how-to-pass-az-900-2026-4-week-study-plan' },
+  { id: 'g5', cat: 'CompTIA A+', title: 'A+ Core 1 and 2 Certification V15', source: 'CompTIA Official UK', url: 'https://www.comptia.org/en-gb/certifications/a/core-1-and-2-v15/' },
+  { id: 'g6', cat: 'CompTIA A+', title: 'How to Pass CompTIA A+ 2026: 8-Week Study Plan', source: 'CertCrush (Jun 2026)', url: 'https://www.certcrush.app/blog/how-to-pass-comptia-a-plus-220-1201-220-1202-2026-8-week-study-plan' },
+  { id: 'g7', cat: 'AZ-900', title: 'Microsoft Learn Official Practice Assessments', source: 'Microsoft Learn (Free)', url: 'https://learn.microsoft.com/en-us/credentials/certifications/practice-assessments-for-microsoft-certifications' },
+  { id: 'g8', cat: 'PowerShell', title: 'PowerShell Scripts for M365 Admins (UK 2026)', source: 'SmoothOps 365 (Sep 2026)', url: 'https://smoothops365.com/blog/powershell-scripts-for-m365-admins-a-beginner-s-guide-to-20260910' },
+  { id: 'g9', cat: 'PowerShell', title: 'PowerShell Automation for Windows Servers: 2026 Guide', source: 'Khimananda (Aug 2026)', url: 'https://khimananda.com/blog/powershell-automation-for-windows-servers' },
+  { id: 'g10', cat: 'PowerShell', title: '5 Best PowerShell Courses for 2026', source: 'Class Central (Feb 2026)', url: 'https://www.classcentral.com/report/best-powershell-courses/' },
+  { id: 'g11', cat: 'PowerShell', title: 'PowerShell for Automating Administration', source: 'Coursera (May 2025)', url: 'https://www.coursera.org/learn/packt-powershell-for-automating-administration-zi82v' },
+  { id: 'g12', cat: 'PowerShell', title: 'Course AZ-040T00-A: Automate Admin with PowerShell', source: 'Microsoft Learn', url: 'https://learn.microsoft.com/en-us/training/courses/az-040t00' }
+];
+
+const CHEATSHEETS = [
+  { id: 'cs1', title: 'Entra Connect Sync PowerShell', code: 'Get-ADSyncScheduler\nStart-ADSyncSyncCycle -PolicyType Delta\nStart-ADSyncSyncCycle -PolicyType Initial' },
+  { id: 'cs2', title: 'dsregcmd /status Quick Decoder', code: 'dsregcmd /status\n# AzureAdJoined : YES  (Device joined to Entra ID)\n# DomainJoined  : YES  (On-prem AD domain joined)\n# MDMUrl        : https://... (Blank = Intune enrollment missing!)' },
+  { id: 'cs3', title: 'Exchange Hybrid NDR Lookup', code: '550 5.7.1 -> Unable to Relay / Connector / Accepted Domain\n554 5.4.14 -> Hop Count Exceeded (Routing loop)\n550 5.1.1 -> Renamed email? Add old LegacyExchangeDN as X500:' },
+  { id: 'cs4', title: 'Linux 2nd Line CLI Essentials', code: 'systemctl status nginx\njournalctl -u nginx -n 50 --no-pager\nss -tulpn | grep LISTEN\nip addr && ip route\ndig microsoft.com +short' },
+  { id: 'cs5', title: 'CompTIA A+ V15 Core Ports', code: '22  = SSH   |  53   = DNS  |  80  = HTTP\n443 = HTTPS |  445  = SMB  |  3389 = RDP' },
+  { id: 'cs6', title: 'PowerShell Essentials (7.6 LTS)', code: '$PSVersionTable\nGet-Service | Where-Object {$_.Status -eq "Stopped"} | Export-Csv C:\\Temp\\stopped.csv -NoTypeInformation\nStart-Transcript -Path C:\\Logs\\ticket.log -Append\ntry { Get-Process spooler -ErrorAction Stop } catch { Write-Warning $_.Exception.Message } finally { Stop-Transcript }\nInvoke-Command -ComputerName Server01 -ScriptBlock { Get-Service WinRM }' }
+];
+
+const SRS_CARDS = [
+  { id: 'c1', tag: 'Entra', q: 'Which PowerShell command triggers a fast Entra Connect sync?', a: 'Start-ADSyncSyncCycle -PolicyType Delta' },
+  { id: 'c2', tag: 'Intune', q: 'AzureAdJoined is YES in dsregcmd, but no Intune apps deploy. What field is likely blank?', a: 'MDMUrl (check Auto-Enrollment MDM User Scope & Intune license)' },
+  { id: 'c3', tag: 'Exchange', q: 'What does NDR 554 5.4.14 Hop Count Exceeded mean?', a: 'A mail-flow routing loop between Exchange Online and on-prem Exchange' },
+  { id: 'c4', tag: 'Exchange', q: 'How do you fix 550 5.1.1 bounces on Outlook autocomplete after a rename?', a: 'Add the old LegacyExchangeDN as an X500: proxy address' },
+  { id: 'c5', tag: 'Linux', q: 'Which command filters systemd logs for the nginx service?', a: 'journalctl -u nginx -n 50 --no-pager' },
+  { id: 'c6', tag: 'Linux', q: 'Modern replacement for netstat to view listening ports & PIDs?', a: 'ss -tulpn' },
+  { id: 'c7', tag: 'AZ-900', q: 'Which lock blocks deletion while still allowing reads and edits?', a: 'CanNotDelete lock' },
+  { id: 'c8', tag: 'AZ-900', q: 'Cheapest Azure Storage redundancy surviving 1 datacenter outage?', a: 'ZRS (Zone-Redundant Storage)' },
+  { id: 'c9', tag: 'AZ-900', q: 'Private dedicated circuit to Azure avoiding the public internet?', a: 'Azure ExpressRoute' },
+  { id: 'c10', tag: 'A+ V15', q: 'Which TPM version is required for Windows 11 & BitLocker?', a: 'TPM 2.0' },
+  { id: 'c11', tag: 'PowerShell', q: 'Flag to omit #TYPE metadata header when exporting CSV?', a: '-NoTypeInformation' },
+  { id: 'c12', tag: 'PowerShell', q: 'Parameter required to turn non-terminating errors into catchable exceptions?', a: '-ErrorAction Stop' }
+];
+
+const TERM_MISSIONS = [
+  { title: 'Mission 1/6: Check Service Status', prompt: 'Inspect the current systemd status of nginx.', hint: 'Use systemctl status <service>', accept: ['systemctl status nginx', 'sudo systemctl status nginx'], out: '● nginx.service - active (running) since 09:12 GMT' },
+  { title: 'Mission 2/6: Read Unit Logs', prompt: 'Show the last 50 systemd log entries for nginx without paging.', hint: 'Use journalctl -u nginx -n 50 --no-pager', accept: ['journalctl -u nginx -n 50 --no-pager', 'sudo journalctl -u nginx -n 50 --no-pager', 'journalctl -u nginx'], out: '-- Logs begin --\n[emerg] unexpected end of file in default.conf:42' },
+  { title: 'Mission 3/6: Listening Ports', prompt: 'List all listening TCP/UDP ports with process names.', hint: 'Modern replacement for netstat: ss -tulpn', accept: ['ss -tulpn', 'sudo ss -tulpn'], out: 'tcp LISTEN 0 128 0.0.0.0:22 users:(("sshd"))\ntcp LISTEN 0 128 0.0.0.0:443 users:(("nginx"))' },
+  { title: 'Mission 4/6: File Permissions', prompt: 'Make deploy.sh executable by owner (750).', hint: 'chmod 750 deploy.sh', accept: ['chmod 750 deploy.sh', 'chmod +x deploy.sh'], out: '-rwxr-x--- 1 admin admin 1024 deploy.sh' },
+  { title: 'Mission 5/6: DNS Lookup', prompt: 'Query the IPv4 address for microsoft.com cleanly.', hint: 'dig microsoft.com +short', accept: ['dig microsoft.com +short', 'dig microsoft.com'], out: '20.112.250.133' },
+  { title: 'Mission 6/6: Disk Usage', prompt: 'Check mounted filesystem space in human-readable format.', hint: 'df -h', accept: ['df -h'], out: 'Filesystem      Size  Used Avail Use% Mounted on\n/dev/sda1        50G   18G   30G  38% /' }
+];
+
+const MOCK_EXAMS = [
+  { id: 'az900', title: 'AZ-900 Mini-Mock (2026/2027)', timeSec: 900, pass: 700, qFilter: q => q.cat === 'AZ-900' },
+  { id: 'aplus', title: 'CompTIA A+ V15 Mini-Mock', timeSec: 600, pass: 700, qFilter: q => q.cat === 'CompTIA A+' },
+  { id: 'hybrid', title: '2nd Line Hybrid & Linux Mock', timeSec: 480, pass: 750, qFilter: q => q.cat === '2nd Line' || q.cat === 'Linux' },
+  { id: 'combined', title: 'Combined Full Mock (20 Qs)', timeSec: 1500, pass: 700, qFilter: () => true }
+];
+
+// ==================== STATE ====================
+const STORAGE_KEY = 'hybrid_l2_lab_v6';
+function defaultState() {
+  return {
+    xp: 0, streak: 1, lastStudy: new Date().toDateString(),
+    completedModules: [], completedTasks: [], completedLabs: [],
+    watchedVideos: [], readGuides: [], completedPlaylists: [],
+    playlistMeta: {}, notes: {}, masteredCards: [],
+    mockBest: {}, quizBest: {}, weakAreas: {}, capstoneDone: false
+  };
+}
+let state = Object.assign(defaultState(), JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'));
+let ui = {
+  hub: 'path', psub: 'games', lsub: 'videos', pathTier: 'All',
+  videoCat: 'All', guideCat: 'All', labFilter: 'All',
+  activeModId: null, termIdx: 0, termStreak: 0,
+  srsQueue: SRS_CARDS.map(c => c.id), srsFlipped: false
+};
+
+function saveState() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+function addXp(amount, msg) {
+  state.xp += amount;
+  updateStreak();
+  saveState();
+  renderHeader();
+  renderRecentRewards();
+  if (msg) toast(`${msg} (+${amount} XP)`);
+}
+function updateStreak() {
+  const today = new Date().toDateString();
+  if (state.lastStudy !== today) {
+    const yesterday = new Date(Date.now() - 86400000).toDateString();
+    state.streak = state.lastStudy === yesterday ? state.streak + 1 : 1;
+    state.lastStudy = today;
+  }
+}
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.remove('hidden');
+  clearTimeout(window._toastT);
+  window._toastT = setTimeout(() => el.classList.add('hidden'), 2600);
+}
+function copyText(txt, label = 'Copied to clipboard!') {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(txt).then(() => toast(label)).catch(() => fallbackCopy(txt, label));
+  } else fallbackCopy(txt, label);
+}
+function fallbackCopy(txt, label) {
+  const ta = document.createElement('textarea');
+  ta.value = txt; document.body.appendChild(ta); ta.select();
+  try { document.execCommand('copy'); toast(label); } catch (e) { toast('Copy failed'); }
+  document.body.removeChild(ta);
+}
+function getRank(xp) {
+  let r = CAREER_RANKS[0];
+  for (const c of CAREER_RANKS) if (xp >= c.minXp) r = c;
+  return r;
+}
+function getAllModules() { return TRACKS.flatMap(t => t.modules); }
+
+// ==================== NAVIGATION ====================
+function switchHub(hub) {
+  ui.hub = hub;
+  document.querySelectorAll('.hub-section').forEach(s => s.classList.add('hidden'));
+  document.getElementById('hub-' + hub).classList.remove('hidden');
+  document.querySelectorAll('.hub-btn').forEach(b => {
+    const active = b.dataset.hub === hub;
+    b.className = 'hub-btn px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition ' +
+      (active ? 'bg-indigo-600 text-white shadow' : 'text-slate-400 hover:text-white');
+  });
+  if (hub === 'practice') switchPracticeSub(ui.psub);
+  if (hub === 'library') switchLibSub(ui.lsub);
+  if (hub === 'reference') renderCheatsheets();
+}
+function switchPracticeSub(sub) {
+  ui.psub = sub;
+  document.querySelectorAll('.psub-panel').forEach(p => p.classList.add('hidden'));
+  document.getElementById('psub-' + sub).classList.remove('hidden');
+  document.querySelectorAll('.psub-btn').forEach(b => {
+    const active = b.dataset.psub === sub;
+    b.className = 'psub-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition ' +
+      (active ? 'bg-indigo-600 text-white' : 'bg-slate-900 text-slate-400 hover:text-white border border-slate-800');
+  });
+  if (sub === 'quizzes') renderQuizSelector();
+  if (sub === 'mocks') renderMockSelector();
+  if (sub === 'weak') renderWeakAreas();
+  if (sub === 'labs') renderLabs();
+  if (sub === 'srs') renderSrsCard();
+}
+function switchLibSub(sub) {
+  ui.lsub = sub;
+  document.querySelectorAll('.lsub-panel').forEach(p => p.classList.add('hidden'));
+  document.getElementById('lsub-' + sub).classList.remove('hidden');
+  document.querySelectorAll('.lsub-btn').forEach(b => {
+    const active = b.dataset.lsub === sub;
+    b.className = 'lsub-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition ' +
+      (active ? 'bg-indigo-600 text-white' : 'bg-slate-900 text-slate-400 hover:text-white border border-slate-800');
+  });
+  if (sub === 'videos') renderVideos();
+  if (sub === 'playlists') renderPlaylists();
+  if (sub === 'guides') renderGuides();
+}
+
+// ==================== HEADER & PATH ====================
+function renderHeader() {
+  const rank = getRank(state.xp);
+  const nextRank = CAREER_RANKS[rank.level] || null;
+  const pct = nextRank ? Math.min(100, Math.round(((state.xp - rank.minXp) / (nextRank.minXp - rank.minXp)) * 100)) : 100;
+  document.getElementById('hdr-streak').textContent = `${state.streak}d`;
+  document.getElementById('hdr-level').textContent = `Lv ${rank.level}`;
+  document.getElementById('hdr-xp').textContent = `${state.xp} XP`;
+  document.getElementById('hdr-xp-bar').style.width = `${pct}%`;
+  document.getElementById('hero-rank').textContent = rank.title;
+  const unlocked = BADGES.filter(b => b.check(state)).length;
+  document.getElementById('hdr-badges').textContent = `${unlocked}/${BADGES.length}`;
+  const totalMods = getAllModules().length;
+  const doneMods = state.completedModules.length;
+  const doneLabs = state.completedLabs.length;
+  const overall = Math.round(((doneMods + doneLabs) / (totalMods + LABS.length)) * 100);
+  document.getElementById('stat-modules').textContent = `${doneMods}/${totalMods}`;
+  document.getElementById('stat-labs').textContent = `${doneLabs}/${LABS.length}`;
+  document.getElementById('stat-progress').textContent = `${overall}%`;
+  document.getElementById('hero-mastery-bar').style.width = `${overall}%`;
+  const weakCnt = Object.keys(state.weakAreas).length;
+  document.getElementById('hero-weak-count').textContent = weakCnt;
+  document.getElementById('psub-weak-count').textContent = weakCnt;
+  document.getElementById('cnt-videos').textContent = VIDEOS.length;
+  document.getElementById('cnt-guides').textContent = GUIDES.length;
+}
+function renderRecentRewards() {
+  const unlocked = BADGES.filter(b => b.check(state)).slice(-4);
+  const el = document.getElementById('recent-rewards-strip');
+  el.innerHTML = unlocked.length
+    ? `<span class="text-slate-400 font-semibold mr-1">Unlocked:</span>` + unlocked.map(b => `<span class="px-2.5 py-1 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-300 font-semibold">${b.icon} ${b.title}</span>`).join('')
+    : `<span class="text-slate-500">Complete your first module or task to unlock achievement badges.</span>`;
+}
+function setPathTier(tier) {
+  ui.pathTier = tier;
+  renderTracks();
+}
+function renderTracks() {
+  document.querySelectorAll('.tier-btn').forEach(b => {
+    const active = b.dataset.tier === ui.pathTier;
+    b.className = 'tier-btn px-3 py-1 rounded-lg text-xs font-semibold border transition ' +
+      (active ? 'bg-indigo-600 border-indigo-500 text-white' : 'bg-slate-900 border-slate-700 text-slate-400 hover:text-white');
+  });
+  const container = document.getElementById('tracks-container');
+  container.innerHTML = TRACKS.map(t => {
+    const mods = t.modules.filter(m => ui.pathTier === 'All' || m.tier === ui.pathTier);
+    if (!mods.length) return '';
+    return `
+      <div class="glass rounded-2xl p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-slate-800 text-slate-300">${t.badge}</span>
+            <h4 class="text-lg font-bold text-white mt-1">${t.title}</h4>
+          </div>
+          <span class="text-xs text-slate-400 font-semibold">${t.modules.filter(m => state.completedModules.includes(m.id)).length}/${t.modules.length} done</span>
+        </div>
+        ${t.note ? `<div class="p-3 rounded-xl bg-indigo-950/40 border border-indigo-500/30 text-xs text-indigo-200">${t.note}</div>` : ''}
+        <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          ${mods.map(m => {
+            const done = state.completedModules.includes(m.id);
+            return `
+              <button onclick="openModuleModal('${m.id}')" class="text-left p-4 rounded-xl bg-slate-950/80 border ${done ? 'border-emerald-500/50' : 'border-slate-800'} card-hover flex flex-col justify-between gap-3">
+                <div class="space-y-1.5">
+                  <div class="flex items-center justify-between">
+                    <span class="text-[10px] font-bold px-2 py-0.5 rounded border ${TIER_STYLE[m.tier]}">${m.tier}</span>
+                    <span class="text-xs font-bold ${done ? 'text-emerald-400' : 'text-slate-500'}">${done ? '✓ Done' : m.id}</span>
+                  </div>
+                  <div class="font-bold text-sm text-white leading-snug">${m.title}</div>
+                  <div class="text-[11px] text-slate-400">${m.subtitle}</div>
+                </div>
+                <div class="text-[11px] font-semibold text-indigo-300">+${TIER_XP[m.tier]} XP • ${m.tasks.length} tasks</div>
+              </button>`;
+          }).join('')}
+        </div>
+      </div>`;
+  }).join('');
+  const capBtn = document.getElementById('capstone-complete-btn');
+  capBtn.textContent = state.capstoneDone ? '✓ Capstone Completed' : 'Mark Capstone Complete (+100 XP)';
+  capBtn.className = `px-4 py-2 rounded-xl text-xs font-bold transition shrink-0 ${state.capstoneDone ? 'bg-emerald-600 text-white' : 'bg-cyan-600 hover:bg-cyan-500 text-white'}`;
+}
+function continueNextLesson() {
+  const next = getAllModules().find(m => !state.completedModules.includes(m.id)) || getAllModules()[0];
+  openModuleModal(next.id);
+}
+function selectCapstoneScenario(idx) {
+  const sc = CAPSTONE_SCENARIOS[idx];
+  document.querySelectorAll('.cap-node').forEach(n => n.classList.remove('border-cyan-400', 'bg-cyan-950/60', 'ring-2', 'ring-cyan-500/40'));
+  sc.nodes.forEach(id => document.getElementById(id).classList.add('border-cyan-400', 'bg-cyan-950/60', 'ring-2', 'ring-cyan-500/40'));
+  document.getElementById('capstone-detail').innerHTML = sc.html;
+}
+function toggleCapstone() {
+  if (!state.capstoneDone) {
+    state.capstoneDone = true;
+    addXp(100, 'Capstone Completed!');
+  } else {
+    state.capstoneDone = false;
+    saveState();
+  }
+  renderTracks(); renderHeader();
+}
+
+// ==================== MODULE MODAL ====================
+function openModuleModal(id) {
+  const m = getAllModules().find(x => x.id === id);
+  if (!m) return;
+  ui.activeModId = id;
+  document.getElementById('mod-tier-badge').className = `px-2 py-0.5 rounded text-[10px] font-bold uppercase border ${TIER_STYLE[m.tier]}`;
+  document.getElementById('mod-tier-badge').textContent = `${m.id} • ${m.tier} • +${TIER_XP[m.tier]} XP`;
+  document.getElementById('mod-title').textContent = m.title;
+  document.getElementById('mod-subtitle').textContent = m.subtitle;
+  document.getElementById('mod-theory').innerHTML = m.theory.map(p => `<p>${p}</p>`).join('');
+  document.getElementById('mod-cli').textContent = m.cli;
+  renderModTasks(m);
+  const done = state.completedModules.includes(id);
+  const btn = document.getElementById('mod-complete-btn');
+  btn.textContent = done ? '✓ Completed (Click to undo)' : `Mark Complete (+${TIER_XP[m.tier]} XP)`;
+  btn.className = `px-5 py-2 rounded-xl text-white text-xs font-bold transition ${done ? 'bg-slate-700 hover:bg-slate-600' : 'bg-emerald-600 hover:bg-emerald-500'}`;
+  document.getElementById('module-modal').classList.remove('hidden');
+}
+function renderModTasks(m) {
+  document.getElementById('mod-tasks').innerHTML = m.tasks.map((t, i) => {
+    const key = `${m.id}-t${i}`;
+    const checked = state.completedTasks.includes(key);
+    return `
+      <label class="flex items-start gap-2.5 p-2.5 rounded-xl bg-slate-950/70 border border-slate-800 cursor-pointer hover:border-slate-700">
+        <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleTask('${key}')" class="mt-0.5 accent-emerald-500" />
+        <span class="text-xs ${checked ? 'line-through text-slate-500' : 'text-slate-200'}">${t}</span>
+      </label>`;
+  }).join('');
+}
+function toggleTask(key) {
+  if (state.completedTasks.includes(key)) {
+    state.completedTasks = state.completedTasks.filter(x => x !== key);
+    saveState();
+  } else {
+    state.completedTasks.push(key);
+    addXp(15, 'Task complete');
+  }
+  const m = getAllModules().find(x => x.id === ui.activeModId);
+  if (m) renderModTasks(m);
+  renderHeader();
+}
+function toggleCurrentModuleComplete() {
+  const m = getAllModules().find(x => x.id === ui.activeModId);
+  if (!m) return;
+  if (state.completedModules.includes(m.id)) {
+    state.completedModules = state.completedModules.filter(x => x !== m.id);
+    saveState();
+  } else {
+    state.completedModules.push(m.id);
+    addXp(TIER_XP[m.tier], `${m.id} mastered`);
+  }
+  openModuleModal(m.id);
+  renderTracks(); renderHeader();
+}
+function copyModCli() { copyText(document.getElementById('mod-cli').textContent, 'CLI snippet copied!'); }
+function closeModuleModal() { document.getElementById('module-modal').classList.add('hidden'); }
+
+// ==================== REWARDS MODAL ====================
+function openRewardsModal() {
+  const rank = getRank(state.xp);
+  document.getElementById('career-roadmap').innerHTML = CAREER_RANKS.map(r => {
+    const reached = state.xp >= r.minXp;
+    return `<div class="p-3 rounded-xl border ${reached ? 'bg-indigo-950/50 border-indigo-500/40' : 'bg-slate-950/60 border-slate-800'} flex items-center justify-between text-xs">
+      <div><strong class="text-white">Lv ${r.level}: ${r.title}</strong></div>
+      <span class="${reached ? 'text-emerald-400 font-bold' : 'text-slate-500'}">${r.minXp} XP ${reached ? '✓' : ''}</span>
+    </div>`;
+  }).join('');
+  document.getElementById('badges-grid').innerHTML = BADGES.map(b => {
+    const ok = b.check(state);
+    return `<div class="p-3 rounded-xl border ${ok ? 'bg-amber-500/10 border-amber-500/40' : 'bg-slate-950/50 border-slate-800 opacity-60'} flex items-center gap-3">
+      <div class="text-2xl">${b.icon}</div>
+      <div><div class="text-xs font-bold text-white">${b.title}</div><div class="text-[11px] text-slate-400">${b.desc}</div></div>
+    </div>`;
+  }).join('');
+  document.getElementById('rewards-modal').classList.remove('hidden');
+}
+function closeRewardsModal() { document.getElementById('rewards-modal').classList.add('hidden'); }
+
+// ==================== GAMES ====================
+function renderTermMission() {
+  const m = TERM_MISSIONS[ui.termIdx % TERM_MISSIONS.length];
+  document.getElementById('term-mission-title').textContent = m.title;
+  document.getElementById('term-mission-prompt').textContent = m.prompt;
+  document.getElementById('term-mission-hint').textContent = '';
+  document.getElementById('term-streak').textContent = ui.termStreak;
+}
+function showTermHint() {
+  const m = TERM_MISSIONS[ui.termIdx % TERM_MISSIONS.length];
+  document.getElementById('term-mission-hint').textContent = 'Hint: ' + m.hint;
+}
+function checkTermCommand() {
+  const val = document.getElementById('term-input').value.trim().toLowerCase();
+  const m = TERM_MISSIONS[ui.termIdx % TERM_MISSIONS.length];
+  const out = document.getElementById('term-output');
+  if (m.accept.some(a => a.toLowerCase() === val)) {
+    ui.termStreak++;
+    out.textContent = `$ ${val}\n${m.out}\n[SUCCESS] +20 XP`;
+    addXp(20, 'Terminal mission passed');
+    document.getElementById('term-input').value = '';
+    setTimeout(() => { ui.termIdx++; renderTermMission(); }, 900);
+  } else {
+    ui.termStreak = 0;
+    document.getElementById('term-streak').textContent = '0';
+    out.textContent = `$ ${val}\nCommand not matched. Try clicking Show Hint.`;
+  }
+}
+function nextTermMission() { ui.termIdx++; renderTermMission(); }
+
+let triageT = null, triageScore = 0, triageIdx = 0;
+function startTriage() {
+  triageScore = 0; triageIdx = 0;
+  document.getElementById('triage-score').textContent = '0';
+  nextTriageQ();
+}
+function nextTriageQ() {
+  clearInterval(triageT);
+  const pool = [...ALL_QUESTIONS].sort(() => Math.random() - 0.5);
+  const q = pool[triageIdx % pool.length];
+  let sec = 15;
+  document.getElementById('triage-cat').textContent = q.cat;
+  document.getElementById('triage-q').textContent = q.q;
+  document.getElementById('triage-timer').textContent = sec + 's';
+  document.getElementById('triage-opts').innerHTML = q.opts.map((o, i) =>
+    `<button onclick="answerTriage(${i}, ${q.ans}, '${q.id}')" class="text-left px-3 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs text-slate-200 transition">${o}</button>`
+  ).join('');
+  triageT = setInterval(() => {
+    sec--; document.getElementById('triage-timer').textContent = sec + 's';
+    if (sec <= 0) { clearInterval(triageT); toast('Time up!'); }
+  }, 1000);
+}
+function answerTriage(pick, ans, qid) {
+  clearInterval(triageT);
+  if (pick === ans) {
+    triageScore += 10;
+    document.getElementById('triage-score').textContent = triageScore;
+    addXp(10, 'Fast triage!');
+  } else {
+    recordWeak(qid);
+    toast('Wrong — added to Weak Areas');
+  }
+  triageIdx++;
+  nextTriageQ();
+}
+
+// ==================== QUIZZES ====================
+function renderQuizSelector() {
+  const cats = ['AZ-900', 'CompTIA A+', '2nd Line', 'Linux'];
+  document.getElementById('quiz-runner').classList.add('hidden');
+  document.getElementById('quiz-selector').classList.remove('hidden');
+  document.getElementById('quiz-selector').innerHTML = cats.map(c => {
+    const qs = ALL_QUESTIONS.filter(q => q.cat === c);
+    return `<div class="glass rounded-2xl p-5 flex flex-col justify-between gap-4 card-hover">
+      <div>
+        <div class="text-xs font-bold text-indigo-300 uppercase">${c}</div>
+        <h4 class="font-bold text-white text-base mt-1">${c} Practice Quiz</h4>
+        <p class="text-xs text-slate-400 mt-1">${qs.length} questions • Best: ${state.quizBest[c] || 0}%</p>
+      </div>
+      <button onclick="startQuiz('${c}')" class="w-full py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold transition">Start Quiz</button>
+    </div>`;
+  }).join('');
+}
+let curQuiz = { cat: '', qs: [], i: 0, score: 0 };
+function startQuiz(cat) {
+  curQuiz = { cat, qs: ALL_QUESTIONS.filter(q => q.cat === cat), i: 0, score: 0 };
+  document.getElementById('quiz-selector').classList.add('hidden');
+  document.getElementById('quiz-runner').classList.remove('hidden');
+  renderQuizQ();
+}
+function renderQuizQ() {
+  const box = document.getElementById('quiz-runner');
+  if (curQuiz.i >= curQuiz.qs.length) {
+    const pct = Math.round((curQuiz.score / curQuiz.qs.length) * 100);
+    if (pct > (state.quizBest[curQuiz.cat] || 0)) state.quizBest[curQuiz.cat] = pct;
+    addXp(pct >= 70 ? 40 : 15, `Quiz done (${pct}%)`);
+    box.innerHTML = `<div class="text-center space-y-3 py-4">
+      <div class="text-3xl">${pct >= 70 ? '🎉' : '📚'}</div>
+      <h4 class="text-xl font-bold text-white">${curQuiz.cat} Score: ${pct}%</h4>
+      <p class="text-xs text-slate-400">${curQuiz.score}/${curQuiz.qs.length} correct. Missed questions were saved to Weak Areas.</p>
+      <button onclick="renderQuizSelector()" class="px-5 py-2 rounded-xl bg-indigo-600 text-white text-xs font-bold">Back to Quizzes</button>
+    </div>`;
+    return;
+  }
+  const q = curQuiz.qs[curQuiz.i];
+  box.innerHTML = `
+    <div class="flex justify-between text-xs text-slate-400"><span>${curQuiz.cat} • Question ${curQuiz.i + 1}/${curQuiz.qs.length}</span><span>Score: ${curQuiz.score}</span></div>
+    <h4 class="text-base font-bold text-white">${q.q}</h4>
+    <div class="grid gap-2">${q.opts.map((o, idx) => `<button onclick="answerQuiz(${idx})" class="text-left p-3 rounded-xl bg-slate-950 hover:bg-slate-800 border border-slate-700 text-sm text-slate-200 transition">${o}</button>`).join('')}</div>
+    <div id="quiz-fb"></div>`;
+}
+function answerQuiz(idx) {
+  const q = curQuiz.qs[curQuiz.i];
+  const ok = idx === q.ans;
+  if (ok) curQuiz.score++; else recordWeak(q.id);
+  document.getElementById('quiz-fb').innerHTML = `<div class="p-3 rounded-xl text-xs ${ok ? 'bg-emerald-500/15 border border-emerald-500/40 text-emerald-200' : 'bg-rose-500/15 border border-rose-500/40 text-rose-200'}">
+    <strong>${ok ? 'Correct!' : 'Incorrect (added to Weak Areas)'}</strong> — ${q.exp}
+    <div class="mt-2"><button onclick="curQuiz.i++;renderQuizQ()" class="px-3 py-1 rounded bg-white/15 font-bold">Next →</button></div>
+  </div>`;
+}
+
+// ==================== MOCK EXAMS ====================
+let mockState = { exam: null, qs: [], ans: {}, flags: {}, idx: 0, sec: 0, timer: null };
+function renderMockSelector() {
+  document.getElementById('mock-runner').classList.add('hidden');
+  document.getElementById('mock-results').classList.add('hidden');
+  document.getElementById('mock-selector').classList.remove('hidden');
+  document.getElementById('mock-selector').innerHTML = MOCK_EXAMS.map(m => {
+    const cnt = ALL_QUESTIONS.filter(m.qFilter).length;
+    const best = state.mockBest[m.id] || 0;
+    return `<div class="glass rounded-2xl p-5 space-y-3 card-hover">
+      <div class="flex justify-between items-start"><h4 class="font-bold text-white">${m.title}</h4><span class="text-xs font-bold text-amber-300">${best ? best + '/1000' : 'New'}</span></div>
+      <p class="text-xs text-slate-400">${cnt} questions • ${Math.round(m.timeSec/60)} min • Pass: ${m.pass}/1000</p>
+      <button onclick="startMock('${m.id}')" class="w-full py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold">Start Timed Mock</button>
+    </div>`;
+  }).join('');
+}
+function startMock(id) {
+  const exam = MOCK_EXAMS.find(m => m.id === id);
+  mockState = { exam, qs: ALL_QUESTIONS.filter(exam.qFilter), ans: {}, flags: {}, idx: 0, sec: exam.timeSec, timer: null };
+  document.getElementById('mock-selector').classList.add('hidden');
+  document.getElementById('mock-results').classList.add('hidden');
+  document.getElementById('mock-runner').classList.remove('hidden');
+  renderMockQ();
+  mockState.timer = setInterval(() => {
+    mockState.sec--;
+    const tEl = document.getElementById('mock-timer');
+    if (tEl) tEl.textContent = fmtTime(mockState.sec);
+    if (mockState.sec <= 0) submitMock();
+  }, 1000);
+}
+function fmtTime(s) { return `${String(Math.floor(s/60)).padStart(2,'0')}:${String(Math.max(0,s%60)).padStart(2,'0')}`; }
+function renderMockQ() {
+  const q = mockState.qs[mockState.idx];
+  const pick = mockState.ans[mockState.idx];
+  const flagged = !!mockState.flags[mockState.idx];
+  document.getElementById('mock-runner').innerHTML = `
+    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
+      <div class="font-bold text-sm text-white">${mockState.exam.title} • Q${mockState.idx+1}/${mockState.qs.length}</div>
+      <div class="flex items-center gap-2">
+        <span id="mock-timer" class="px-2.5 py-1 rounded bg-slate-900 font-mono text-xs font-bold text-amber-300">${fmtTime(mockState.sec)}</span>
+        <button onclick="mockState.flags[${mockState.idx}]=!mockState.flags[${mockState.idx}];renderMockQ()" class="px-2.5 py-1 rounded text-xs font-semibold border ${flagged?'bg-amber-500/20 border-amber-400 text-amber-300':'border-slate-700 text-slate-300'}">${flagged?'🚩 Flagged':'Flag'}</button>
+      </div>
+    </div>
+    <p class="text-sm sm:text-base font-bold text-white">${q.q}</p>
+    <div class="grid gap-2">${q.opts.map((o, i) => `<button onclick="mockState.ans[${mockState.idx}]=${i};renderMockQ()" class="text-left p-3 rounded-xl border text-sm transition ${pick===i?'bg-indigo-600/30 border-indigo-400 text-white':'bg-slate-950 border-slate-800 text-slate-300 hover:bg-slate-800'}">${String.fromCharCode(65+i)}. ${o}</button>`).join('')}</div>
+    <div class="flex flex-wrap gap-1.5 pt-2">${mockState.qs.map((_, i) => `<button onclick="mockState.idx=${i};renderMockQ()" class="w-7 h-7 rounded text-[11px] font-bold ${i===mockState.idx?'bg-indigo-600 text-white':mockState.flags[i]?'bg-amber-500 text-black':mockState.ans[i]!==undefined?'bg-emerald-700 text-white':'bg-slate-800 text-slate-400'}">${i+1}</button>`).join('')}</div>
+    <div class="flex justify-between pt-3 border-t border-slate-800">
+      <button onclick="mockState.idx=Math.max(0,mockState.idx-1);renderMockQ()" class="px-4 py-2 rounded-xl bg-slate-800 text-xs font-semibold">← Prev</button>
+      <div class="flex gap-2">
+        ${mockState.idx < mockState.qs.length-1 ? `<button onclick="mockState.idx++;renderMockQ()" class="px-4 py-2 rounded-xl bg-indigo-600 text-xs font-bold text-white">Next →</button>` : ''}
+        <button onclick="submitMock()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-bold text-white">Submit Exam</button>
+      </div>
+    </div>`;
+}
+function submitMock() {
+  clearInterval(mockState.timer);
+  let correct = 0;
+  mockState.qs.forEach((q, i) => {
+    if (mockState.ans[i] === q.ans) correct++; else recordWeak(q.id);
+  });
+  const scaled = Math.round((correct / mockState.qs.length) * 1000);
+  const pass = scaled >= mockState.exam.pass;
+  if (scaled > (state.mockBest[mockState.exam.id] || 0)) state.mockBest[mockState.exam.id] = scaled;
+  addXp(pass ? 125 : 25, pass ? 'Mock Passed!' : 'Mock Completed');
+  document.getElementById('mock-runner').classList.add('hidden');
+  document.getElementById('mock-results').classList.remove('hidden');
+  document.getElementById('mock-results').innerHTML = `
+    <div class="text-center space-y-2 pb-4 border-b border-slate-800">
+      <span class="px-3 py-1 rounded-full text-xs font-bold ${pass?'bg-emerald-500/20 text-emerald-300':'bg-rose-500/20 text-rose-300'}">${pass?'PASS':'FAIL'}</span>
+      <h4 class="text-3xl font-black text-white">${scaled} / 1000</h4>
+      <p class="text-xs text-slate-400">${correct}/${mockState.qs.length} correct • Missed questions saved to Weak Areas.</p>
+    </div>
+    <div class="space-y-2 max-h-80 overflow-y-auto scrollbar-thin">${mockState.qs.map((q, i) => {
+      const ok = mockState.ans[i] === q.ans;
+      return `<div class="p-3 rounded-xl bg-slate-950 border ${ok?'border-emerald-500/30':'border-rose-500/30'} text-xs">
+        <div class="font-bold text-white">${i+1}. ${q.q}</div>
+        <div class="mt-1 ${ok?'text-emerald-300':'text-rose-300'}">Your answer: ${mockState.ans[i]!==undefined?q.opts[mockState.ans[i]]:'Unanswered'} • Correct: ${q.opts[q.ans]}</div>
+        <div class="text-slate-400 mt-0.5">${q.exp}</div>
+      </div>`;
+    }).join('')}</div>
+    <button onclick="renderMockSelector()" class="px-5 py-2 rounded-xl bg-indigo-600 text-white text-xs font-bold">Back to Mock Exams</button>`;
+}
+
+// ==================== OFFICIAL EXAM SIMULATOR ====================
+let sim = { active: false, exam: null, qs: [], ans: {}, flags: {}, idx: 0, sec: 0, timer: null, screen: 'q' };
+function launchExamSim(id) {
+  const exam = MOCK_EXAMS.find(m => m.id === id) || MOCK_EXAMS[0];
+  sim = { active: true, exam, qs: ALL_QUESTIONS.filter(exam.qFilter), ans: {}, flags: {}, idx: 0, sec: exam.timeSec, timer: null, screen: 'q' };
+  document.getElementById('sim-hdr-title').textContent = exam.title;
+  document.getElementById('sim-hdr-name').textContent = document.getElementById('sim-candidate-name').value.trim() || 'Candidate';
+  document.getElementById('sim-item-total').textContent = sim.qs.length;
+  document.getElementById('examsim-overlay').classList.remove('hidden');
+  renderSimBody();
+  sim.timer = setInterval(() => {
+    sim.sec--; document.getElementById('sim-timer').textContent = fmtTime(sim.sec);
+    if (sim.sec <= 0) simSubmit();
+  }, 1000);
+}
+function renderSimBody() {
+  const body = document.getElementById('sim-body');
+  if (sim.screen === 'review') {
+    body.innerHTML = `<div class="bg-white rounded-lg shadow p-6 space-y-4">
+      <h3 class="text-lg font-bold text-[#004c97]">Exam Review Screen</h3>
+      <div class="grid grid-cols-5 sm:grid-cols-10 gap-2">${sim.qs.map((_, i) => `<button onclick="sim.screen='q';sim.idx=${i};renderSimBody()" class="p-2 rounded border text-xs font-bold ${sim.flags[i]?'bg-amber-200 border-amber-500':sim.ans[i]!==undefined?'bg-blue-100 border-blue-500':'bg-slate-100 border-slate-300'}">${i+1}${sim.flags[i]?'🚩':''}</button>`).join('')}</div>
+      <button onclick="simSubmit()" class="px-5 py-2 rounded bg-emerald-700 text-white text-sm font-bold">Submit Exam Now</button>
+    </div>`;
+    return;
+  }
+  const q = sim.qs[sim.idx];
+  document.getElementById('sim-item-num').textContent = sim.idx + 1;
+  body.innerHTML = `<div class="bg-white rounded-lg shadow p-6 space-y-5">
+    <div class="text-xs font-bold uppercase text-slate-500">${q.cat} — ${q.domain}</div>
+    <p class="text-base sm:text-lg font-semibold text-slate-900">${q.q}</p>
+    <div class="space-y-2.5">${q.opts.map((o, i) => `
+      <label class="flex items-start gap-3 p-3.5 rounded border cursor-pointer ${sim.ans[sim.idx]===i?'bg-blue-50 border-blue-600':'border-slate-300 hover:bg-slate-50'}">
+        <input type="radio" name="simq" ${sim.ans[sim.idx]===i?'checked':''} onchange="sim.ans[${sim.idx}]=${i};renderSimBody()" class="mt-1" />
+        <span class="text-sm text-slate-800"><strong>${String.fromCharCode(65+i)}.</strong> ${o}</span>
+      </label>`).join('')}</div>
+  </div>`;
+}
+function simToggleFlag() { sim.flags[sim.idx] = !sim.flags[sim.idx]; renderSimBody(); }
+function simShowReviewScreen() { sim.screen = 'review'; renderSimBody(); }
+function simPrev() { sim.screen = 'q'; sim.idx = Math.max(0, sim.idx - 1); renderSimBody(); }
+function simNext() { sim.screen = 'q'; sim.idx = Math.min(sim.qs.length - 1, sim.idx + 1); renderSimBody(); }
+function simSubmit() {
+  clearInterval(sim.timer);
+  let correct = 0;
+  sim.qs.forEach((q, i) => { if (sim.ans[i] === q.ans) correct++; else recordWeak(q.id); });
+  const scaled = Math.round((correct / sim.qs.length) * 1000);
+  const pass = scaled >= sim.exam.pass;
+  addXp(pass ? 150 : 30, pass ? 'Official Sim Passed!' : 'Official Sim Finished');
+  document.getElementById('sim-body').innerHTML = `<div id="printable-report" class="bg-white rounded-lg shadow p-8 space-y-5">
+    <div class="border-b pb-4 flex justify-between items-center">
+      <div><h2 class="text-2xl font-black text-[#004c97]">Official-Style Score Report</h2><p class="text-sm text-slate-600">${document.getElementById('sim-hdr-name').textContent} • ${sim.exam.title}</p></div>
+      <span class="px-4 py-1.5 rounded font-bold text-sm ${pass?'bg-emerald-100 text-emerald-800':'bg-rose-100 text-rose-800'}">${pass?'PASS':'FAIL'}</span>
+    </div>
+    <div class="text-4xl font-black text-slate-900">${scaled} <span class="text-lg font-medium text-slate-500">/ 1000</span></div>
+    <p class="text-sm text-slate-600">${correct} of ${sim.qs.length} items answered correctly. Required passing score: ${sim.exam.pass}/1000.</p>
+    <div class="flex gap-3"><button onclick="window.print()" class="px-4 py-2 rounded bg-[#004c97] text-white text-sm font-semibold">Print Score Report</button><button onclick="exitExamSim()" class="px-4 py-2 rounded border border-slate-400 text-sm font-semibold">Close Simulator</button></div>
+  </div>`;
+}
+function exitExamSim() { clearInterval(sim.timer); sim.active = false; document.getElementById('examsim-overlay').classList.add('hidden'); }
+document.addEventListener('keydown', e => {
+  if (!sim.active || sim.screen !== 'q') return;
+  const k = e.key.toLowerCase();
+  if (['a','b','c','d'].includes(k)) { sim.ans[sim.idx] = 'abcd'.indexOf(k); renderSimBody(); }
+  if (['1','2','3','4'].includes(k)) { sim.ans[sim.idx] = parseInt(k,10)-1; renderSimBody(); }
+  if (k === 'm') simToggleFlag();
+  if (e.key === 'ArrowRight') simNext();
+  if (e.key === 'ArrowLeft') simPrev();
+});
+
+// ==================== WEAK AREAS ====================
+function recordWeak(qid) {
+  if (!state.weakAreas[qid]) state.weakAreas[qid] = { count: 0, last: '' };
+  state.weakAreas[qid].count++;
+  state.weakAreas[qid].last = new Date().toLocaleDateString();
+  saveState(); renderHeader();
+}
+function renderWeakAreas() {
+  const ids = Object.keys(state.weakAreas);
+  document.getElementById('weak-drill-box').classList.add('hidden');
+  document.getElementById('weak-list').innerHTML = ids.length ? ids.map(id => {
+    const q = ALL_QUESTIONS.find(x => x.id === id);
+    if (!q) return '';
+    return `<div class="glass rounded-xl p-4 flex items-center justify-between gap-3">
+      <div><div class="text-[10px] font-bold text-rose-300 uppercase">${q.cat} • Missed ${state.weakAreas[id].count}x</div><div class="text-sm font-semibold text-white mt-0.5">${q.q}</div></div>
+      <button onclick="delete state.weakAreas['${id}'];saveState();renderWeakAreas();renderHeader()" class="text-xs text-emerald-400 hover:underline shrink-0">Mark Mastered</button>
+    </div>`;
+  }).join('') : `<div class="glass rounded-2xl p-8 text-center text-sm text-slate-400">No weak areas logged yet. Any missed quiz or exam question will appear here automatically.</div>`;
+}
+function startWeakDrill() {
+  const ids = Object.keys(state.weakAreas);
+  if (!ids.length) return toast('No weak areas to drill!');
+  const q = ALL_QUESTIONS.find(x => x.id === ids[0]);
+  const box = document.getElementById('weak-drill-box');
+  box.classList.remove('hidden');
+  box.innerHTML = `<div class="text-xs font-bold text-rose-300">${q.cat} • Weak Area Drill</div><h4 class="font-bold text-white">${q.q}</h4>
+    <div class="grid gap-2">${q.opts.map((o, i) => `<button onclick="checkWeakDrill('${q.id}',${i},${q.ans})" class="text-left p-2.5 rounded-xl bg-slate-950 hover:bg-slate-800 border border-slate-700 text-xs text-slate-200">${o}</button>`).join('')}</div>`;
+}
+function checkWeakDrill(id, pick, ans) {
+  if (pick === ans) { delete state.weakAreas[id]; addXp(15, 'Weak area cleared!'); }
+  else { recordWeak(id); toast('Still missed — try again later'); }
+  renderWeakAreas();
+}
+let clearWeakConfirm = false;
+function clearWeakAreas() {
+  const btn = document.getElementById('clear-weak-btn');
+  if (!clearWeakConfirm) { clearWeakConfirm = true; btn.textContent = 'Confirm Clear?'; setTimeout(()=>{clearWeakConfirm=false;btn.textContent='Clear Weak Areas';},3000); return; }
+  state.weakAreas = {}; saveState(); clearWeakConfirm = false; btn.textContent = 'Clear Weak Areas'; renderWeakAreas(); renderHeader(); toast('Weak areas cleared');
+}
+
+// ==================== TESTING LABS ====================
+function setLabFilter(f) { ui.labFilter = f; renderLabs(); }
+function renderLabs() {
+  document.querySelectorAll('.lfilter-btn').forEach(b => {
+    const active = b.dataset.lfilter === ui.labFilter;
+    b.className = 'lfilter-btn px-3 py-1 rounded-lg text-xs font-semibold border transition ' +
+      (active ? 'bg-indigo-600 border-indigo-500 text-white' : 'bg-slate-900 border-slate-700 text-slate-400 hover:text-white');
+  });
+  const list = LABS.filter(l => ui.labFilter === 'All' || l.subject === ui.labFilter);
+  document.getElementById('labs-container').innerHTML = list.map(l => {
+    const done = state.completedLabs.includes(l.id);
+    return `<div class="glass rounded-2xl p-5 space-y-3 border ${done?'border-emerald-500/40':'border-slate-800'}">
+      <div class="flex items-start justify-between gap-2">
+        <div><span class="px-2 py-0.5 rounded text-[10px] font-bold border ${TIER_STYLE[l.tier]}">${l.subject} • ${l.tier}</span><h4 class="font-bold text-white mt-1">${l.title}</h4></div>
+        <span class="text-xs font-bold ${done?'text-emerald-400':'text-indigo-300'}">${done?'✓ Done':'+'+l.xp+' XP'}</span>
+      </div>
+      <p class="text-xs text-slate-400">${l.scenario}</p>
+      <div class="space-y-2">${l.steps.map(st => `
+        <div class="p-2.5 rounded-xl bg-slate-950 border border-slate-800 space-y-1">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[11px] text-slate-300 font-medium">${st.prompt}</span>
+            <button onclick='copyText(${JSON.stringify(st.cmd)},"Command copied!")' class="text-[10px] px-2 py-0.5 rounded bg-slate-800 text-cyan-300">Copy</button>
+          </div>
+          <code class="block text-[11px] font-mono text-emerald-300">${st.cmd}</code>
+          <pre class="text-[10px] font-mono text-slate-500 whitespace-pre-wrap">${st.out}</pre>
+        </div>`).join('')}</div>
+      <button onclick="toggleLabComplete('${l.id}', ${l.xp})" class="w-full py-2 rounded-xl text-xs font-bold transition ${done?'bg-slate-800 text-slate-300':'bg-emerald-600 hover:bg-emerald-500 text-white'}">${done?'Completed (Undo)':'Mark Lab Complete (+'+l.xp+' XP)'}</button>
+    </div>`;
+  }).join('');
+}
+function toggleLabComplete(id, xp) {
+  if (state.completedLabs.includes(id)) state.completedLabs = state.completedLabs.filter(x => x !== id);
+  else { state.completedLabs.push(id); addXp(xp, 'Lab completed!'); }
+  saveState(); renderLabs(); renderHeader();
+}
+
+// ==================== SRS FLASHCARDS ====================
+function renderSrsCard() {
+  if (!ui.srsQueue.length) ui.srsQueue = SRS_CARDS.map(c => c.id);
+  const c = SRS_CARDS.find(x => x.id === ui.srsQueue[0]) || SRS_CARDS[0];
+  ui.srsFlipped = false;
+  document.getElementById('srs-progress').textContent = `Queue: ${ui.srsQueue.length} cards`;
+  document.getElementById('srs-mastered-count').textContent = state.masteredCards.length;
+  document.getElementById('srs-tag').textContent = c.tag;
+  document.getElementById('srs-text').textContent = c.q;
+  document.getElementById('srs-flip-hint').textContent = 'Tap card to reveal answer';
+}
+function flipSrsCard() {
+  const c = SRS_CARDS.find(x => x.id === ui.srsQueue[0]) || SRS_CARDS[0];
+  ui.srsFlipped = !ui.srsFlipped;
+  document.getElementById('srs-text').textContent = ui.srsFlipped ? c.a : c.q;
+  document.getElementById('srs-flip-hint').textContent = ui.srsFlipped ? 'Rate your recall below' : 'Tap card to reveal answer';
+}
+function rateSrs(rating) {
+  const id = ui.srsQueue.shift();
+  if (rating === 'again') ui.srsQueue.splice(2, 0, id);
+  if (rating === 'good') { ui.srsQueue.push(id); addXp(5); }
+  if (rating === 'easy') { if (!state.masteredCards.includes(id)) state.masteredCards.push(id); addXp(10, 'Card mastered'); }
+  saveState(); renderSrsCard(); renderHeader();
+}
+
+// ==================== LIBRARY ====================
+function renderVideos() {
+  const cats = ['All', ...new Set(VIDEOS.map(v => v.cat))];
+  document.getElementById('video-cat-filters').innerHTML = cats.map(c =>
+    `<button onclick="ui.videoCat='${c}';renderVideos()" class="px-3 py-1 rounded-lg text-xs font-semibold border ${ui.videoCat===c?'bg-indigo-600 border-indigo-500 text-white':'bg-slate-900 border-slate-700 text-slate-400'}">${c}</button>`
+  ).join('');
+  const list = VIDEOS.filter(v => ui.videoCat === 'All' || v.cat === ui.videoCat);
+  document.getElementById('videos-grid').innerHTML = list.map(v => {
+    const done = state.watchedVideos.includes(v.id);
+    return `<div class="glass rounded-2xl p-4 space-y-2.5 flex flex-col justify-between border ${done?'border-emerald-500/40':'border-slate-800'}">
+      <div>
+        <div class="flex justify-between text-[10px] font-bold text-indigo-300 uppercase"><span>${v.cat}</span><span>${v.dur}</span></div>
+        <h4 class="text-sm font-bold text-white mt-1 leading-snug">${v.title}</h4>
+        <div class="text-xs text-slate-400 mt-0.5">${v.channel}</div>
+      </div>
+      <div class="flex items-center justify-between pt-2 border-t border-slate-800">
+        <a href="${v.url}" target="_blank" rel="noopener" class="text-xs font-semibold text-cyan-400 hover:underline">Watch on YouTube ↗</a>
+        <label class="flex items-center gap-1.5 text-xs text-slate-300 cursor-pointer"><input type="checkbox" ${done?'checked':''} onchange="toggleWatched('${v.id}')" class="accent-emerald-500" /> Watched</label>
+      </div>
+    </div>`;
+  }).join('');
+}
+function toggleWatched(id) {
+  if (state.watchedVideos.includes(id)) state.watchedVideos = state.watchedVideos.filter(x => x !== id);
+  else { state.watchedVideos.push(id); addXp(15, 'Video watched'); }
+  saveState(); renderVideos(); renderHeader();
+}
+function renderPlaylists() {
+  document.getElementById('playlists-grid').innerHTML = DEFAULT_PLAYLISTS.map(p => {
+    const meta = state.playlistMeta[p.id] || {};
+    const title = meta.title || p.title;
+    const tag = meta.tag || p.tag;
+    const done = state.completedPlaylists.includes(p.id);
+    return `<div class="glass rounded-2xl p-4 space-y-3 border ${done?'border-emerald-500/40':'border-slate-800'}">
+      <div class="grid sm:grid-cols-2 gap-2">
+        <input value="${title.replace(/"/g,'&quot;')}" onchange="savePlMeta('${p.id}','title',this.value)" class="px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs font-bold text-white" />
+        <input value="${tag.replace(/"/g,'&quot;')}" onchange="savePlMeta('${p.id}','tag',this.value)" class="px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-indigo-300" />
+      </div>
+      <div class="flex items-center justify-between">
+        <a href="${p.url}" target="_blank" rel="noopener" class="text-xs font-semibold text-cyan-400 hover:underline">Open Playlist on YouTube ↗</a>
+        <label class="flex items-center gap-1.5 text-xs text-slate-300 cursor-pointer"><input type="checkbox" ${done?'checked':''} onchange="togglePlDone('${p.id}')" class="accent-emerald-500" /> Completed</label>
+      </div>
+    </div>`;
+  }).join('');
+}
+function savePlMeta(id, k, v) { if (!state.playlistMeta[id]) state.playlistMeta[id] = {}; state.playlistMeta[id][k] = v; saveState(); toast('Playlist updated'); }
+function togglePlDone(id) {
+  if (state.completedPlaylists.includes(id)) state.completedPlaylists = state.completedPlaylists.filter(x => x !== id);
+  else { state.completedPlaylists.push(id); addXp(30, 'Playlist completed'); }
+  saveState(); renderPlaylists();
+}
+function renderGuides() {
+  const cats = ['All', ...new Set(GUIDES.map(g => g.cat))];
+  document.getElementById('guide-cat-filters').innerHTML = cats.map(c =>
+    `<button onclick="ui.guideCat='${c}';renderGuides()" class="px-3 py-1 rounded-lg text-xs font-semibold border ${ui.guideCat===c?'bg-indigo-600 border-indigo-500 text-white':'bg-slate-900 border-slate-700 text-slate-400'}">${c}</button>`
+  ).join('');
+  const list = GUIDES.filter(g => ui.guideCat === 'All' || g.cat === ui.guideCat);
+  document.getElementById('guides-grid').innerHTML = list.map(g => {
+    const done = state.readGuides.includes(g.id);
+    return `<div class="glass rounded-2xl p-4 flex flex-col justify-between gap-3 border ${done?'border-emerald-500/40':'border-slate-800'}">
+      <div><span class="text-[10px] font-bold uppercase text-indigo-300">${g.cat} • ${g.source}</span><h4 class="text-sm font-bold text-white mt-1">${g.title}</h4></div>
+      <div class="flex items-center justify-between pt-2 border-t border-slate-800">
+        <a href="${g.url}" target="_blank" rel="noopener" class="text-xs font-semibold text-cyan-400 hover:underline">Open Guide ↗</a>
+        <label class="flex items-center gap-1.5 text-xs text-slate-300 cursor-pointer"><input type="checkbox" ${done?'checked':''} onchange="toggleGuide('${g.id}')" class="accent-emerald-500" /> Read (+30 XP)</label>
+      </div>
+    </div>`;
+  }).join('');
+}
+function toggleGuide(id) {
+  if (state.readGuides.includes(id)) state.readGuides = state.readGuides.filter(x => x !== id);
+  else { state.readGuides.push(id); addXp(30, 'Guide read'); }
+  saveState(); renderGuides();
+}
+
+// ==================== REFERENCE ====================
+function renderCheatsheets() {
+  document.getElementById('cheatsheets-grid').innerHTML = CHEATSHEETS.map(cs => `
+    <div class="glass rounded-2xl p-4 space-y-2.5">
+      <div class="flex items-center justify-between gap-2">
+        <h4 class="font-bold text-sm text-white">${cs.title}</h4>
+        <button onclick='copyText(${JSON.stringify(cs.code)},"Cheat sheet copied!")' class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-cyan-300 font-semibold">Copy</button>
+      </div>
+      <pre class="p-3 rounded-xl bg-black/80 border border-slate-800 text-xs font-mono text-emerald-300 overflow-x-auto whitespace-pre-wrap">${cs.code}</pre>
+    </div>`).join('');
+}
+function copyPlatformNotes() {
+  copyText(document.getElementById('platform-notes-text').innerText, 'Platform notes copied!');
+}
+
+// ==================== EXPORT / IMPORT / RESET ====================
+function exportProgress() {
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `hybrid-l2-lab-backup-${new Date().toISOString().slice(0,10)}.json`;
+  a.click();
+  URL.revokeObjectURL(a.href);
+  toast('Backup JSON downloaded!');
+}
+function importProgress(ev) {
+  const file = ev.target.files[0];
+  if (!file) return;
+  const r = new FileReader();
+  r.onload = e => {
+    try {
+      const data = JSON.parse(e.target.result);
+      state = Object.assign(defaultState(), data);
+      saveState(); initApp();
+      toast('Progress restored successfully!');
+    } catch (err) { toast('Invalid JSON backup file'); }
+  };
+  r.readAsText(file);
+}
+let resetArmed = false;
+function resetProgress() {
+  const btn = document.getElementById('reset-btn');
+  if (!resetArmed) { resetArmed = true; btn.textContent = 'Click Again to Reset'; setTimeout(()=>{resetArmed=false;btn.textContent='Reset Progress';},3000); return; }
+  localStorage.removeItem(STORAGE_KEY);
+  state = defaultState();
+  resetArmed = false; btn.textContent = 'Reset Progress';
+  initApp(); toast('All progress reset');
+}
+
+// ==================== INIT ====================
+function initApp() {
+  updateStreak();
+  renderHeader();
+  renderRecentRewards();
+  renderTracks();
+  renderTermMission();
+  switchHub(ui.hub);
+}
+window.addEventListener('DOMContentLoaded', initApp);
+</script>
+</body>
+</html>
